@@ -45,6 +45,23 @@ python -m scripts.run_patram --data data/gst_synth --out runs/gst_synth.jsonl --
 python evaluate.py --data data/gst_synth --runs runs/gst_synth.jsonl --alpha 0.01
 ```
 
+No GPU of your own? [notebooks/run_on_kaggle.ipynb](notebooks/run_on_kaggle.ipynb) does step 2 on Kaggle's free GPUs with Transformers.
+
+## Use it on an invoice
+
+```bash
+# score and keep the fitted gate
+python evaluate.py --runs runs/gst_synth.jsonl --alpha 0.02 --save-gate models/gate_gst.joblib
+
+# any image, with the vLLM server running
+python -m scripts.read_invoice my_invoice.png --gate models/gate_gst.joblib
+
+# demo in the browser: replays held-out invoices; add --live http://localhost:8000 to read uploads
+python app.py --runs runs/gst_synth.jsonl --gate models/gate_gst.joblib
+```
+
+`--runs` takes several files, so replies collected on different machines can be scored together.
+
 Testing without a GPU: `--backend mock` writes **fake** replies. `evaluate.py` then prints a warning banner. Those numbers test the code only and say nothing about Patram.
 
 ## Data
@@ -66,7 +83,9 @@ Testing without a GPU: `--backend mock` writes **fake** replies. `evaluate.py` t
 ```
 zse/          schema, GST rules, parsing, prompts, Patram clients, features, gate, metrics
 data_gen/     synthetic invoice generator and stress transforms
-scripts/      run_patram.py (cache model replies)
+scripts/      run_patram.py (cache model replies), read_invoice.py (one image), smoke_test.py
+app.py, web/  demo
+notebooks/    Kaggle GPU run
 evaluate.py   one command that prints every table and saves the risk-coverage plot
 tests/        unit tests
 ```
