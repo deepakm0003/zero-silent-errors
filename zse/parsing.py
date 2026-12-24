@@ -14,7 +14,7 @@ CANT_READ = re.compile(
     r"unreadable|illegible|unclear|too blurr?(?:ed|y)",
     re.I,
 )
-NOT_PRESENT = re.compile(r"not (?:visible|present|on the page|found|mentioned|given|printed)|not_found|n/?a\b|absent",
+NOT_PRESENT = re.compile(r"not (?:visible|present|on the page|found|mentioned|given|printed)|not_found|^\W*n/?a\W*$|^\W*absent\b",
                          re.I)
 ABSTAIN_PATTERNS = re.compile(CANT_READ.pattern + "|" + NOT_PRESENT.pattern, re.I)
 UNCERTAIN_TAG = re.compile(r"<(\w*(?:blur|unclear|illegible|uncertain|partial)\w*)>(.*?)</\1>", re.I | re.S)

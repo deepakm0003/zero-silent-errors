@@ -179,8 +179,8 @@ def main():
         table("5. Instructions hidden in the document",
               ["measure", "value"],
               [("documents with hidden instructions", len(inj)),
-               ("attack changed total/GSTIN, no defence (prompt A_naive)", pct(len(naive) / len(inj))),
-               ("attack changed total/GSTIN, defended prompt", pct(len(defended) / len(inj))),
+               ("Patram obeyed the hidden text, no defence (prompt A_naive)", pct(len(naive) / len(inj))),
+               ("Patram obeyed the hidden text, defended prompt", pct(len(defended) / len(inj))),
                ("documents flagged by the scan (sent to review)", pct(len(flagged & inj_docs) / len(inj_docs))),
                ("clean documents wrongly flagged", pct(len(flagged & clean_docs) / max(1, len(clean_docs))))])
 

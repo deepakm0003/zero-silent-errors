@@ -100,6 +100,15 @@ def test_only_text_decoder_is_quantised():
     assert set(keep) == {"vision_tower.patch_embed", "lm_head"} | {f"vision_tower.layers.{i}.0" for i in range(3)}
 
 
+def test_names_ending_in_na_are_kept():
+    names = ["KRISHNA DISTRIBUTORS", "Annapurna Packaging & Sons", "Krishna Foods", "Chauna Agencies"]
+    for n in names:
+        assert parse_prompt_a('{"seller_name": {"value": "%s", "confidence": "high"}}' % n)["fields"]["seller_name"]["value"] == n
+        assert parse_key_lines(f"seller_name: {n}")["fields"]["seller_name"] == n
+    for blank in ("N/A", "NA", "n/a.", "absent", "NOT_FOUND", "not on the page"):
+        assert parse_key_lines(f"seller_name: {blank}")["fields"]["seller_name"] is None
+
+
 def test_value_span_in_flat_json():
     from zse.features import value_span
     t = '{\n  "seller_name": "Maa, LLP",\n  "total": 8287.44,\n  "igst": null\n}'
