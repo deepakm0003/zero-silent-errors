@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+Patram1.5-7B/
+runs/mock*.jsonl
+results_mock/
+models/mock*
+data/cord/
+data/sroie/
+.env
+# private planning notes
+RESEARCH_AND_DECISION.md
+TEAM_PLAN.md
+VIDEO_SCRIPT.md
