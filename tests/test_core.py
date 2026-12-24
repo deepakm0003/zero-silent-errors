@@ -1,6 +1,8 @@
 """Unit tests for parsing, GST rules and the risk-control threshold.  Run: python -m pytest -q"""
 import numpy as np
 
+import pytest
+
 from zse.features import span_logprobs, value_span
 from zse.gate import choose_threshold
 from zse.gst import check_char, is_valid_gstin
@@ -77,3 +79,22 @@ def test_threshold_guarantee():
     acc = s >= tau
     assert acc.mean() > 0.1
     assert error_ucb(int((1 - correct[acc]).sum()), int(acc.sum()), 0.1) <= 0.05
+
+
+def test_only_text_decoder_is_quantised():
+    torch = pytest.importorskip("torch")
+    from torch import nn
+    from zse.client import keep_full_precision
+
+    class Tiny(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.vision_tower = nn.Module()
+            self.vision_tower.patch_embed = nn.Linear(8, 8)
+            self.vision_tower.layers = nn.ModuleList(nn.Sequential(nn.Linear(8, 8), nn.LayerNorm(8)) for _ in range(3))
+            self.text = nn.Module()
+            self.text.layers = nn.ModuleList(nn.Sequential(nn.Linear(32, 32)) for _ in range(3))
+            self.lm_head = nn.Linear(32, 100)
+    decoder, keep = keep_full_precision(Tiny())
+    assert decoder == "text.layers."
+    assert set(keep) == {"vision_tower.patch_embed", "lm_head"} | {f"vision_tower.layers.{i}.0" for i in range(3)}

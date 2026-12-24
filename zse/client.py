@@ -72,6 +72,18 @@ class VLLMClient:
         return {"text": ch["message"]["content"], "tokens": toks, "latency": time.time() - t0}
 
 
+def keep_full_precision(model):
+    """Names of the Linear layers to leave out of 4-bit: all except the text decoder's.
+
+    Patram's vision tower reads its own weight dtype to cast the image; 4-bit weights are stored as bytes, so
+    quantising it turns the page into bytes and fails. The text decoder is the ModuleList with most Linear weights.
+    """
+    linears = {n: m.in_features * m.out_features for n, m in model.named_modules() if type(m).__name__ == "Linear"}
+    lists = [n + "." for n, m in model.named_modules() if type(m).__name__ == "ModuleList"]
+    decoder = max(lists, key=lambda p: (sum(v for n, v in linears.items() if n.startswith(p)), -len(p)))
+    return decoder, [n for n in linears if not n.startswith(decoder)]
+
+
 class HFClient:
     """Matches the model card's Transformers loading. Check examples/hf_examples.py in the downloaded
     repository for the exact message format if replies look wrong."""
@@ -87,9 +99,16 @@ class HFClient:
         self.processor = AutoProcessor.from_pretrained(model_id, trust_remote_code=True, token=token)
         extra = {}
         if four_bit:  # fits one 16 GB GPU; accuracy may differ from full weights, so report it
-            from transformers import BitsAndBytesConfig
+            from accelerate import init_empty_weights
+            from transformers import AutoConfig, BitsAndBytesConfig
+            config = AutoConfig.from_pretrained(model_id, trust_remote_code=True, token=token)
+            with init_empty_weights():  # structure only, no memory used
+                skeleton = AutoModelForImageTextToText.from_config(config, trust_remote_code=True)
+            decoder, keep = keep_full_precision(skeleton)
+            print(f"4-bit: only {decoder}* is compressed; {len(keep)} other Linear layers stay in {dtype}", flush=True)
             extra["quantization_config"] = BitsAndBytesConfig(
-                load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=dtype)
+                load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=dtype,
+                llm_int8_skip_modules=keep)
             device = {"": 0}
         self.model = AutoModelForImageTextToText.from_pretrained(
             model_id, trust_remote_code=True, torch_dtype=dtype, device_map=device, token=token, **extra).eval()
