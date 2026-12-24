@@ -88,14 +88,16 @@ class HFClient:
     """Matches the model card's Transformers loading. Check examples/hf_examples.py in the downloaded
     repository for the exact message format if replies look wrong."""
 
-    def __init__(self, model_id="bharatgenai/Patram1.5-7B", device="auto", token=None, four_bit=False):
+    def __init__(self, model_id="bharatgenai/Patram1.5-7B", device="auto", token=None, four_bit=False, dtype_name=""):
         import torch
         from transformers import AutoModelForImageTextToText, AutoProcessor
         self.torch = torch
         # BF16 needs an Ampere-or-newer GPU (A10, L4, 3090/4090, A100...). Older GPUs such as Kaggle's T4 get FP16,
         # and device_map="auto" splits the model across two T4s. FP16 may change accuracy: state it in results.
-        bf16 = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
-        dtype = torch.bfloat16 if bf16 else torch.float16
+        # is_bf16_supported() says yes on a T4 because PyTorch emulates it, slowly; check the hardware generation.
+        bf16 = torch.cuda.is_available() and torch.cuda.get_device_capability()[0] >= 8
+        dtype_name = dtype_name or ("bfloat16" if bf16 else "float16")
+        dtype = getattr(torch, dtype_name)
         self.processor = AutoProcessor.from_pretrained(model_id, trust_remote_code=True, token=token)
         extra = {}
         if four_bit:  # fits one 16 GB GPU; accuracy may differ from full weights, so report it

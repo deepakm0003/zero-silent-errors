@@ -98,3 +98,10 @@ def test_only_text_decoder_is_quantised():
     decoder, keep = keep_full_precision(Tiny())
     assert decoder == "text.layers."
     assert set(keep) == {"vision_tower.patch_embed", "lm_head"} | {f"vision_tower.layers.{i}.0" for i in range(3)}
+
+
+def test_value_span_in_flat_json():
+    from zse.features import value_span
+    t = '{\n  "seller_name": "Maa, LLP",\n  "total": 8287.44,\n  "igst": null\n}'
+    got = {k: t[slice(*value_span(t, k))] for k in ("seller_name", "total", "igst")}
+    assert got == {"seller_name": '"Maa, LLP"', "total": "8287.44", "igst": "null"}

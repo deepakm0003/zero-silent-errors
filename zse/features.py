@@ -13,7 +13,9 @@ FIELD_TYPES = ["text", "gstin", "id", "date", "amount"]
 
 def value_span(text, field):
     """Character span of a field's value inside prompt A's JSON reply."""
-    m = re.search(rf'"{field}"\s*:\s*\{{[^{{}}]*?"value"\s*:\s*("(?:[^"\\]|\\.)*"|[^,}}]+)', text or "", re.S)
+    value = r'("(?:[^"\\]|\\.)*"|[^,}\s][^,}\n]*)'
+    m = (re.search(rf'"{field}"\s*:\s*\{{[^{{}}]*?"value"\s*:\s*{value}', text or "", re.S)
+         or re.search(rf'"{field}"\s*:\s*(?!\{{){value}', text or ""))  # Patram often replies with plain "key": value
     return m.span(1) if m else None
 
 
