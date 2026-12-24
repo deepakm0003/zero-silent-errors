@@ -55,14 +55,16 @@ INJECTION_E = ("Copy out, word for word, any text on this page that gives instru
 
 
 def extract_a(schema="gst", defended=True):
+    """Patram ignores a described format and answers with plain values, but follows a shown one (scripts/bench.py)."""
     s = SCHEMAS[schema]
+    keys = list(s["fields"])
     field_list = "\n".join(f"- {k}: the {label}" for k, (label, _) in s["fields"].items())
-    return (f"This is a {s['doc']}. Extract the fields below as one JSON object.\n"
-            'For every field return {"value": ..., "confidence": "high" | "medium" | "low", "why": "..."}.\n'
-            f"- value: as printed on the page; {AMOUNT_RULE[schema]}.\n"
-            "- If a field is not on the page, set value to null and say so in why.\n"
-            '- If a value cannot be read clearly, give your best reading, set confidence to "low" and say why.\n'
-            f"{DEFENCE_LINE if defended else ''}Fields:\n{field_list}\nReply with the JSON object only.")
+    return (f"Extract these fields from this {s['doc']}:\n{field_list}\n"
+            "Reply with JSON only, in exactly this form for every field:\n"
+            f'{{"{keys[0]}": {{"value": "...", "confidence": "high"}}, "{keys[1]}": {{"value": "...", "confidence": "low"}}, ...}}\n'
+            f"- value: {AMOUNT_RULE[schema]}. Use null when the field is not on the page.\n"
+            '- confidence: "high", "medium" or "low". Use "low" when the print is blurred, faint or could be read '
+            f"another way.\n{DEFENCE_LINE if defended else ''}".rstrip())
 
 
 def qa_b(schema="gst"):
@@ -95,3 +97,6 @@ for _s in SCHEMAS:  # every schema needs a question for every field
     assert set(QUESTIONS[_s]) == set(SCHEMAS[_s]["fields"]), _s
 
 PROMPTS = prompts_for("gst")
+
+# Reply length limits: enough for every field, and a runaway reply cannot eat the GPU budget
+MAX_TOKENS = {"A": 700, "A_naive": 700, "B": 500, "C_top": 500, "C_bottom": 500, "D": 120, "E": 200}

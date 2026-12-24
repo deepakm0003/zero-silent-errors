@@ -8,7 +8,7 @@ from pathlib import Path
 from .client import crops, load_image
 from .features import doc_rows
 from .gate import Scorer, decide
-from .prompts import prompts_for
+from .prompts import MAX_TOKENS, prompts_for
 from .schema import ABSTAIN, REVIEW, fields_of
 from .validators import check_fields
 
@@ -93,7 +93,7 @@ def ask_patram(img, client, schema="gst", workers=6):
     views = {**crops(im)}
     prompts = prompts_for(schema)
     with ThreadPoolExecutor(workers) as pool:
-        futs = {p: pool.submit(client.chat, views.get(p, im), prompts[p]) for p in PROMPT_IDS}
+        futs = {p: pool.submit(client.chat, views.get(p, im), prompts[p], MAX_TOKENS[p]) for p in PROMPT_IDS}
         return {p: f.result() for p, f in futs.items()}
 
 

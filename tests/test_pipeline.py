@@ -57,7 +57,7 @@ def test_total_that_does_not_add_up_is_never_accepted(fitted):
 
 def test_failed_call_is_not_silent(fitted):
     class Broken:
-        def chat(self, img, prompt):
+        def chat(self, img, prompt, max_tokens):
             raise TimeoutError
     with pytest.raises(TimeoutError):
         read_document(Image.new("RGB", (100, 140), "white"), Broken(), fitted[0])

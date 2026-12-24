@@ -19,7 +19,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from zse.client import HFClient, MockClient, VLLMClient, crops, load_image  # noqa: E402
-from zse.prompts import prompts_for  # noqa: E402
+from zse.prompts import MAX_TOKENS, prompts_for  # noqa: E402
 
 
 def jobs_for(rec):
@@ -37,6 +37,7 @@ def main():
     ap.add_argument("--url", default="http://localhost:8000")
     ap.add_argument("--workers", type=int, default=16)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--only", default="", help="only documents whose id contains this text")
     ap.add_argument("--shard", default="0/1", help="i/n: do every n-th document, for running on several GPUs")
     ap.add_argument("--hours", type=float, default=0, help="stop starting new calls after this long (0 = no limit)")
     ap.add_argument("--four-bit", action="store_true", help="hf backend: 4-bit weights, fits one 16 GB GPU")
@@ -47,6 +48,7 @@ def main():
     recs = [json.loads(x) for x in open(data / "labels.jsonl", encoding="utf-8")]
     # fixed shuffle: if a run is cut short, the finished part is still a fair mix of clean and damaged pages
     random.Random(0).shuffle(recs)
+    recs = [r for r in recs if a.only in r["doc_id"]]
     if a.limit:
         recs = recs[:a.limit]
     shard, n_shards = map(int, a.shard.split("/"))
@@ -73,7 +75,7 @@ def main():
             img = load_image(data / rec["image"])
             if pid.startswith("C_"):
                 img = crops(img)[pid]
-            return client.chat(img, prompts_for(rec.get("schema", "gst"))[pid])
+            return client.chat(img, prompts_for(rec.get("schema", "gst"))[pid], MAX_TOKENS[pid])
 
     todo = [(r, p) for r in recs for p in jobs_for(r) if (r["doc_id"], p) not in done]
     print(f"{len(todo)} calls to make ({len(done)} cached)")
