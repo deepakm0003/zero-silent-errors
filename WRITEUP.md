@@ -5,8 +5,11 @@
 ## Problem
 Accountants and small businesses in India type purchase invoices into their books and GST returns. A wrong GSTIN or tax amount can block input tax credit, and it is often found only at reconciliation. A model that reads most fields correctly still leaves a person checking all of them, because nobody knows which ones are wrong. We make Patram 1.5 say which answers can be posted and which need a look.
 
+## What we saw first
+On a heavily blurred invoice, Patram misread both GSTINs and still reported "high" confidence, adding "clearly printed" (`scripts/bench.py`, one page). Asking a model whether it is sure is not enough. The GSTIN check digit catches this kind of error. `[Share of wrong answers given "high" confidence over the full test split.]`
+
 ## Approach
-Patram reads each page six times: fields as JSON with its own confidence and reason; the same facts asked as questions; the questions again on enlarged top and bottom crops; a page-quality report; and a search for text that tries to give instructions. Code adds token log-probabilities and the checks a clerk makes: GSTIN check digit, taxable value + tax = total, CGST = SGST, and tax type against the two states.
+Patram reads each page six times: fields as JSON with its own confidence; the same facts asked as questions; the questions again on enlarged top and bottom crops; a page-quality report; and a search for text that tries to give instructions. Code adds token log-probabilities and the checks a clerk makes: GSTIN check digit, taxable value + tax = total, CGST = SGST, and tax type against the two states.
 
 A small calibrated classifier turns these signals into one trust score per field. The accept threshold is set on separate calibration documents with a Clopper-Pearson test, aiming for at most 2% errors among accepted answers with 90% confidence. Fields that cannot be read are **abstained**. Any page that contains instructions goes to **review** as a whole, and so do amounts that do not add up, even when each was read correctly: the invoice itself may be wrong.
 

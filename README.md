@@ -7,7 +7,7 @@ Patram 1.5 reads Indian GST tax invoices. Every field comes back with a status:
 | Status | Meaning |
 |---|---|
 | **accept** | Safe to post automatically. The error rate among accepted answers is held below a target α (e.g. 1%) with probability ≥ 1 − δ |
-| **review** | A person checks it. We show Patram's own reason ("heavy blur; …") |
+| **review** | A person checks it. We show why, e.g. "GSTIN check digit is wrong; a second way of asking gave a different answer" |
 | **abstain** | The page cannot be read as asked. We ask for a better copy |
 
 ## How it decides
@@ -16,7 +16,7 @@ Six Patram calls per page. Each is one independent signal:
 
 | Prompt | Signal | Track 3 question it answers |
 |---|---|---|
-| A | Fields as JSON, each with Patram's own `confidence` and `why`; uncertainty tags such as `<heavy_blur>` | Patram's own abstention |
+| A | Fields as JSON, each with Patram's own `confidence`; any uncertainty tags such as `<heavy_blur>` | Patram's own abstention |
 | B | The same facts asked a different way (questions, `key: value`) | Agreement between two ways of asking |
 | C_top / C_bottom | B re-asked on enlarged crops of the page | Re-reading a cropped region |
 | D | OCR 3.0 image-quality report (blur, skew, noise, handwriting) | Holding up on bad scans |

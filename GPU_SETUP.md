@@ -91,8 +91,10 @@ export HF_TOKEN=hf_xxxxxxxx
 python -m scripts.run_patram --data data/gst_synth --out runs/gst_synth.jsonl --backend hf
 ```
 
-- This runs one call at a time, so it is much slower than vLLM. Start with `--limit 20` to measure the speed.
-- On T4 GPUs the client loads FP16 (T4 has no BF16) and splits the model over both GPUs. Say so in the write-up.
+- Easiest on Kaggle: `notebooks/run_on_kaggle.ipynb` runs one 4-bit copy on each of the two T4s.
+- With `--four-bit`, only the text decoder is compressed; the vision tower stays in half precision (it fails in 4-bit).
+- We measured about 13 s per call on a T4 in FP16, and 47 s in emulated BF16, for the same invoice and prompt.
+- On T4 GPUs the client loads FP16 (T4 has no BF16) and splits the model over both GPUs unless `--four-bit` is given. Say so in the write-up.
 
 ## If something goes wrong
 
