@@ -37,6 +37,7 @@ python -m pytest -q tests                                   # unit tests
 # 1. data (synthetic, labels written before any model run)
 python -m data_gen.make_invoices --n 150 --out data/gst_synth --seed 7
 python -m data_gen.stress --src data/gst_synth --per-doc 3 --seed 11
+python -m data_gen.make_invoices --add injection:36 doc_error:19 --seed 101   # more hidden instructions and wrong totals
 
 # 2. run Patram 1.5 (GPU machine, 24 GB+)
 hf download bharatgenai/Patram1.5-7B --local-dir ./Patram1.5-7B --token $HF_TOKEN
