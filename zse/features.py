@@ -98,6 +98,8 @@ def doc_rows(rec, replies):
             "variant": rec.get("variant", "clean"), "stress": rec.get("stress", "none"),
             "pred": final[k], "truth": truth, "correct": int(is_correct(k, final[k], truth)),
             "unreadable": int(fa["abstained"] and final[k] is None) or int(k in raw_b and k in raw_c),
+            # amounts that do not add up: misread, or a faulty invoice. Either way a person must look.
+            "conflict": int(rule_checks[k].get("sum_matches") == 0),
             "why": fa["why"], "feats": feats,
         })
     return rows

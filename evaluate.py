@@ -69,7 +69,8 @@ def gated(rows, scores, tau):
 
 
 def eligible(rows):
-    return [i for i, r in enumerate(rows) if not r["unreadable"] and not r["feats"].get("injection_flag")]
+    return [i for i, r in enumerate(rows) if not r["unreadable"] and not r["feats"].get("injection_flag")
+            and not r.get("conflict")]
 
 
 def main():
@@ -121,7 +122,7 @@ def main():
 
     # 2. Methods. "accept everything" is the no-gate baseline. Every other row gets the same treatment:
     #    a calibrated scorer trained on train using only that signal (plus field type), a threshold set on
-    #    the calibration split by the same risk test, and the same abstain/injection rules. Only the signal differs.
+    #    the calibration split by the same risk test, and the same abstain/injection/adds-up rules. Only the signal differs.
     corr = [r["correct"] for r in test]
     wrong_all = len(test) - sum(corr)
     results = [("accept everything (no gate)", pct(1.0), pct(wrong_all / len(test)), wrong_all, pct(0), pct(0),

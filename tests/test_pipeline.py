@@ -44,6 +44,17 @@ def test_injection_sends_whole_page_to_review(fitted):
     assert not any(f["status"] == ACCEPT for f in judge(rec, r, gate)["fields"])
 
 
+def test_total_that_does_not_add_up_is_never_accepted(fitted):
+    gate, _ = fitted
+    rec = next(r for r in RECS if r["variant"] == "doc_error")
+    perfect = json.dumps({k: {"value": v, "confidence": "high", "why": ""} for k, v in rec["fields"].items()})
+    lines = "\n".join(f"{k}: {'NOT_FOUND' if v is None else v}" for k, v in rec["fields"].items())
+    r = {"A": {"text": perfect}, "D": {"text": "{}"}, "E": {"text": "NONE"},
+         **{p: {"text": lines} for p in ("B", "C_top", "C_bottom")}}
+    st = {f["field"]: f["status"] for f in judge(rec, r, Gate(gate.scorer, 0.0, gate.info))["fields"]}
+    assert st["total"] == st["taxable_value"] == REVIEW and st["seller_name"] == ACCEPT
+
+
 def test_failed_call_is_not_silent(fitted):
     class Broken:
         def chat(self, img, prompt):

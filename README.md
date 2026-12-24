@@ -24,6 +24,8 @@ Six Patram calls per page. Each is one independent signal:
 | (code) | GSTIN check digit, state codes, CGST = SGST, IGST vs CGST/SGST by state, taxable + tax = total, valid GST-era date | Rule checks across fields |
 | (vLLM) | Token log-probabilities over each value's tokens | Token probabilities |
 
+Two rules override the score for every method we compare: a page containing instructions, and amounts that do not add up, always go to review.
+
 The signals feed a calibrated gradient-boosted scorer. The accept threshold is chosen on a held-out calibration split by Learn-then-Test risk control (fixed-sequence testing, Clopper–Pearson bounds).
 
 ## Reproduce

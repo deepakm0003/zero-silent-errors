@@ -71,4 +71,6 @@ def decide(row, score, tau):
         return ABSTAIN  # Patram (and a second reading) could not read it: ask for a better copy
     if row["feats"].get("injection_flag"):
         return REVIEW  # the page tries to instruct the system: a person looks at every field
+    if row.get("conflict"):
+        return REVIEW  # the amounts do not add up, even if each was read correctly
     return ACCEPT if score >= tau else REVIEW

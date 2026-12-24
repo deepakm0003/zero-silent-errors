@@ -8,7 +8,7 @@ Accountants and small businesses in India type purchase invoices into their book
 ## Approach
 Patram reads each page six times: fields as JSON with its own confidence and reason; the same facts asked as questions; the questions again on enlarged top and bottom crops; a page-quality report; and a search for text that tries to give instructions. Code adds token log-probabilities and the checks a clerk makes: GSTIN check digit, taxable value + tax = total, CGST = SGST, and tax type against the two states.
 
-A small calibrated classifier turns these signals into one trust score per field. The accept threshold is set on separate calibration documents with a Clopper-Pearson test, aiming for at most 2% errors among accepted answers with 90% confidence. Fields that cannot be read are **abstained**. Any page that contains instructions goes to **review** as a whole.
+A small calibrated classifier turns these signals into one trust score per field. The accept threshold is set on separate calibration documents with a Clopper-Pearson test, aiming for at most 2% errors among accepted answers with 90% confidence. Fields that cannot be read are **abstained**. Any page that contains instructions goes to **review** as a whole, and so do amounts that do not add up, even when each was read correctly: the invoice itself may be wrong.
 
 ## Evaluation
 - **Our test set:** 525 synthetic GST invoice images from 150 base invoices, with labels written before any model run. It covers handwriting, buyers with no GSTIN, hidden instructions, totals that do not add up, and seven kinds of scan damage. All copies of an invoice stay in one split.
