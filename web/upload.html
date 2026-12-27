@@ -83,7 +83,8 @@ function draw(force){
   c.append(f.state==="failed"?el("i","tag bad","Failed"):f.pages.length?el("i","tag"+(n?" review":""),n?n+" to check":"Ready"):el("i","tag wait",f.state==="queued"?"Waiting":"Reading"));c.lastChild.style.fontStyle="normal";
   c.setAttribute("aria-pressed",f===cur&&i===at);c.onclick=()=>{cur=f;at=i;draw(1)};return c})));
  $("csv").disabled=$("json").disabled=$("pdf").disabled=!done.length;
- $("sum").replaceChildren(el("strong","",done.length?plural(done.length,"page")+" read":"Reading"),document.createTextNode(!done.length?". Results appear here as soon as a page is done.":left?`. ${plural(left,"field")} still marked for review in the download.`:". Every field is accepted or checked."));
+ const going=files.some(f=>f.state!=="failed");
+ $("sum").replaceChildren(el("strong","",done.length?plural(done.length,"page")+" read":going?"Reading":"Nothing read"),document.createTextNode(!done.length?going?". Results appear here as soon as a page is done.":". Add another file to try again.":left?`. ${plural(left,"field")} still marked for review in the download.`:". Every field is accepted or checked."));
  const p=cur.pages[at],key=[files.indexOf(cur),at,!!p,cur.state].join();
  const src=p||cur.images>at?`api/page?id=${cur.id}&n=${at}`:cur.local;if(src&&$("page").getAttribute("src")!==src)$("page").src=src;$("page").hidden=!src;$("beam").hidden=!!p||cur.state==="failed";
  if(!p)return progress();
