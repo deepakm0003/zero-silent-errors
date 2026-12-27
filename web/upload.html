@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Upload an invoice | Zero Silent Errors</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:light;--blue:#00539f;--deep:#003a70;--wash:#f2f7fd;--line:#cfdeed;--ink:#1d2632;--mute:#566171;--saffron:#f39a1f;--ok:#0b6b4b;--ok-bg:#def3ea;--warn:#8a4b00;--warn-bg:#fdeccf;--bad:#a3210f;--bad-bg:#fde3df;
+--display:"Bricolage Grotesque","Segoe UI",sans-serif;--mono:"JetBrains Mono",Consolas,monospace;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:#fff;font:16px/1.55 Inter,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:110px}
+h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.03em;line-height:1.08;margin:0;text-wrap:balance}p{margin:0}a{color:var(--blue)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--saffron);outline-offset:2px;border-radius:8px}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}.bar{display:flex;align-items:center;height:68px;gap:20px}
+.name{display:flex;align-items:center;gap:12px;font:600 20px/1.2 var(--display);letter-spacing:-.02em;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}.bar>a:last-child{font-size:15px;font-weight:500;text-decoration:none}.bar>a:last-child:hover{text-decoration:underline}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:15px;border:1px solid var(--blue);background:#fff;color:var(--blue);white-space:nowrap;transition:background .2s}.btn:hover{background:#e6f0fa}.btn.fill{background:var(--blue);color:#fff}.btn.fill:hover{background:var(--deep)}.btn:disabled{opacity:.45;cursor:default}
+
+#start{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:56px;align-items:center;padding:56px 0 48px}h1{font-size:clamp(40px,5vw,62px)}
+.lead{font-size:19px;color:var(--mute);margin:20px 0 28px}fieldset{border:0;padding:0;margin:0}legend{padding:0;font-weight:600;margin-bottom:10px}
+.kinds{display:inline-flex;background:var(--wash);border:1px solid var(--line);border-radius:12px;padding:4px}.kinds label{position:relative;cursor:pointer}.kinds input{position:absolute;opacity:0;inset:0}.kinds span{display:block;padding:9px 18px;border-radius:9px;font-weight:500;color:var(--mute)}.kinds input:checked+span{background:var(--blue);color:#fff}.kinds input:focus-visible+span{outline:3px solid var(--saffron);outline-offset:2px}
+.drop{width:100%;min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:28px;border:2px dashed #7fa9d3;border-radius:22px;background:var(--wash);transition:border-color .2s,background .2s}.drop:hover,.drag .drop{border-color:var(--blue);background:#e6f0fa}.drop svg{width:54px;color:var(--blue);transition:transform .35s var(--ease)}.drop:hover svg,.drag .drop svg{transform:translateY(-7px)}.drop b{font:600 26px/1.2 var(--display);letter-spacing:-.02em}.drop span{color:var(--mute);max-width:26em}
+.note{border-radius:12px;padding:14px 18px;background:var(--warn-bg);color:#6b3a00;margin-top:24px}.note.bad{background:var(--bad-bg);color:var(--bad)}
+#samples{padding-bottom:40px}#samples h2{font-size:24px;margin-bottom:16px}.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.shots button{display:block;text-align:left;padding:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:border-color .2s,transform .3s var(--ease)}.shots button:hover{border-color:var(--blue);transform:translateY(-3px)}.shots i{display:block;height:130px;background:#fff no-repeat top/100%;border-bottom:1px solid var(--line)}.shots span{display:block;padding:12px 16px;font-weight:600}
+
+#files{display:flex;gap:10px;flex-wrap:wrap;padding:24px 0 0}.chip{display:flex;align-items:center;gap:10px;max-width:300px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:14px;font-weight:500}.chip[aria-pressed=true]{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap;color:var(--ok);background:var(--ok-bg)}.tag.review{color:var(--warn);background:var(--warn-bg)}.tag.abstain,.tag.bad{color:var(--bad);background:var(--bad-bg)}.tag.wait{color:var(--blue);background:#e6f0fa}
+#view{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:40px;padding:24px 0 60px;align-items:start}
+.sheet{position:sticky;top:92px;background:var(--wash);border:1px solid var(--line);border-radius:16px;overflow:hidden}.sheet>div{overflow:auto;max-height:calc(100vh - 330px);min-height:320px;padding:14px;position:relative}.sheet img{display:block;width:100%;cursor:zoom-in}.sheet img.big{width:210%;max-width:none;cursor:zoom-out}.sheet p{padding:10px 16px;font-size:14px;color:var(--mute);border-top:1px solid var(--line);background:#fff}
+.sheet .beam{position:absolute;left:0;right:0;top:0;height:90px;min-height:0;padding:0;background:linear-gradient(#00539f00,#00539f2b);border-bottom:2px solid var(--blue);animation:scan 3.2s ease-in-out infinite alternate}@keyframes scan{from{top:-90px}to{top:calc(100% - 92px)}}
+.head h2{font-size:clamp(30px,3.6vw,44px)}.head p{color:var(--mute);margin-top:10px}
+.steps{list-style:none;padding:0;margin:26px 0 0}.steps li{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);color:var(--mute);transition:color .3s}.steps li:before{content:"";flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #b5c9dd}.steps .now{color:var(--ink);font-weight:600}.steps .now:before{border-color:var(--blue);border-right-color:transparent;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}.steps .ok{color:var(--ink)}.steps .ok:before{border-color:var(--ok);background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.4'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E")}
+.ask{border:2px solid var(--saffron);border-radius:14px;padding:18px 20px;margin-top:18px;animation:rise .45s var(--ease)}@keyframes rise{from{opacity:0;transform:translateY(14px)}}.ask h3{font-size:20px;letter-spacing:-.02em;display:flex;justify-content:space-between;align-items:center;gap:12px}.ask ul{margin:8px 0 0;padding:0;list-style:none;color:var(--mute);font-size:15px}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.picks button{text-align:left;background:#fff;border:1px solid #9dbad6;border-radius:10px;padding:8px 14px;max-width:100%}.picks button:hover{border-color:var(--blue);background:#e6f0fa}.picks b{display:block;font:500 15px/1.4 var(--mono);overflow-wrap:anywhere}.picks small{color:var(--mute);font-size:13px}
+.type{display:flex;gap:8px;margin-top:10px}.type input{flex:1;min-width:0;min-height:44px;border:1px solid #9dbad6;border-radius:10px;padding:0 14px}
+.warn{color:var(--warn);font-size:14px;margin-top:8px}.rows{margin-top:30px}.rows h3{font-size:20px;letter-spacing:-.02em;margin-bottom:6px}.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto auto;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.row>:first-child{color:var(--mute);font-size:15px}.row b{font-weight:600;overflow-wrap:anywhere}.row b.none{font-weight:400;color:var(--mute)}.row button{border:0;background:none;color:var(--blue);font-size:14px;padding:6px 2px;text-decoration:underline;text-underline-offset:3px}
+#save{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--deep);color:#fff}#save .wrap{display:flex;align-items:center;gap:12px;min-height:76px;padding:12px 0;flex-wrap:wrap}#save p{margin-right:auto;font-size:15px;color:#dbe8f5}#save strong{color:#fff}#save .btn{border-color:#fff;background:transparent;color:#fff}#save .btn:hover{background:#ffffff1f}#save .btn.main{background:var(--saffron);border-color:var(--saffron);color:#2a1800}#save .btn.main:hover{background:#ffb145}
+@media(max-width:900px){#start{grid-template-columns:1fr;gap:32px;padding-top:36px}.drop{min-height:230px}#view{grid-template-columns:minmax(0,1fr);gap:26px}.sheet{position:static}.sheet>div{max-height:320px;min-height:200px}body{padding-bottom:170px}}
+@media(max-width:520px){.name{font-size:17px}.shots{grid-template-columns:1fr}.shots button{display:grid;grid-template-columns:110px 1fr;align-items:center}.shots i{height:76px;border:0;border-right:1px solid var(--line)}.row{grid-template-columns:1fr auto;gap:2px 12px}.row b{grid-area:2/1}.row .tag{grid-area:1/2}.row button{grid-area:2/2}#save p{flex-basis:100%}#save .btn{flex:1;padding:0 10px}}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><div class="wrap bar"><a class="name" href="index.html"><svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><g fill="#00539f"><circle cx="4" cy="4" r="3"/><circle cx="13" cy="4" r="3"/><circle cx="22" cy="4" r="3"/><circle cx="4" cy="13" r="3"/><circle cx="13" cy="13" r="3"/><circle cx="4" cy="22" r="3"/><circle cx="13" cy="22" r="3"/><circle cx="22" cy="22" r="3"/></g><circle cx="22" cy="13" r="4" fill="#f39a1f"/></svg>Zero Silent Errors</a><a href="dashboard.html">Saved examples</a></div></header>
+<main class="wrap">
+<div id="intro"><div id="start"><div><h1>Upload an invoice</h1><p class="lead">Patram reads the page six times. You check only the fields it isn’t sure about, then download everything.</p>
+<fieldset><legend>What are you uploading?</legend><div class="kinds"><label><input type="radio" name="kind" value="gst" checked><span>GST invoice</span></label><label><input type="radio" name="kind" value="cord"><span>Shop receipt</span></label></div></fieldset>
+<p class="note" id="state" hidden></p></div>
+<button class="drop" id="drop"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 31V9M15 17l9-9 9 9M8 31v7a3 3 0 0 0 3 3h26a3 3 0 0 0 3-3v-7"/></svg><b>Drop files here, or choose them</b><span>PNG, JPG or PDF, up to 20 MB each. Use only synthetic, public or permitted documents.</span></button></div>
+<section id="samples"><h2>Or try a sample invoice</h2><div class="shots"><button data-s="gst_0023_clean"><i></i><span>Clear scan</span></button><button data-s="gst_0022_clean__blur_heavy"><i></i><span>Heavy blur</span></button><button data-s="gst_0079_doc_error"><i></i><span>Wrong printed total</span></button></div></section></div>
+<input type="file" id="pick" accept="image/png,image/jpeg,application/pdf" multiple hidden>
+<p class="note bad" id="oops" role="alert" hidden></p>
+<div id="files" hidden></div>
+<div id="view" hidden><div class="sheet"><div><img id="page" alt="Uploaded page"><div class="beam" id="beam"></div></div><p id="cap">Select the page to zoom.</p></div><div id="side"></div></div>
+</main>
+<div id="save" hidden><div class="wrap"><p id="sum" aria-live="polite"></p><button class="btn" id="more">Add files</button><button class="btn" id="json">Download JSON</button><button class="btn main" id="csv">Download CSV</button></div></div>
+<script>
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const LABEL={seller_name:"Seller",buyer_name:"Buyer",seller_gstin:"Seller GSTIN",buyer_gstin:"Buyer GSTIN",taxable_value:"Taxable value",invoice_number:"Invoice number",invoice_date:"Invoice date",cgst:"CGST",sgst:"SGST",igst:"IGST"};
+const STEPS=["Extract the fields","Ask again as questions","Enlarge and re-read the top","Enlarge and re-read the bottom","Rate the scan quality","Look for hidden instructions"],READ=["first reading","second prompt","enlarged top","enlarged bottom"];
+const label=f=>LABEL[f.field]||f.field[0].toUpperCase()+f.field.slice(1),value=f=>f.checked?f.final:f.value,open=f=>!f.checked&&(f.status!=="accept"||f.edit);
+const plural=(n,w)=>n+" "+w+(n===1?"":"s");
+const show=(f,v,s)=>v==null?"Not on the page":s==="gst"&&["taxable_value","cgst","sgst","igst","total"].includes(f.field)&&isFinite(v)?Number(v).toLocaleString("en-IN",{minimumFractionDigits:2}):String(v);
+// GSTIN: 15 characters, the last one a Luhn mod 36 check on the first 14
+const A36="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ",gstin=v=>{const g=v.replace(/\s/g,"").toUpperCase();if(!/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z][A-Z][0-9A-Z]$/.test(g))return false;let t=0;[...g.slice(0,14)].forEach((c,i)=>{const n=A36.indexOf(c)*(i%2+1);t+=Math.floor(n/36)+n%36});return A36[(36-t%36)%36]===g[14]};
+let files=[],cur=null,at=0,timer=0,drawn="";
+
+function fail(m){$("oops").textContent=m;$("oops").hidden=!m}
+async function add(list){fail("");const schema=document.querySelector("[name=kind]:checked").value;
+ for(const file of list){
+  if(file.size>20*1024*1024){fail(file.name+" is over 20 MB.");continue}
+  const f={name:file.name,schema,state:"sending",done:0,total:6,pages:[],ahead:0,local:file.type.startsWith("image/")?URL.createObjectURL(file):""};files.push(f);if(!cur){cur=f;at=0}draw();
+  try{const r=await fetch(`api/jobs?schema=${schema}&name=${encodeURIComponent(file.name)}`,{method:"POST",body:file}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"The upload did not go through. Try again.");Object.assign(f,j)}
+  catch(e){Object.assign(f,{state:"failed",error:e instanceof TypeError?"Could not reach the server. Check your connection and try again.":e.message})}
+  draw();poll()}}
+function poll(){clearTimeout(timer);timer=setTimeout(async()=>{const busy=files.filter(f=>["queued","reading"].includes(f.state));
+ for(const f of busy)try{const r=await fetch("api/job?id="+f.id);if(r.status===404)Object.assign(f,{state:"failed",error:"The server restarted before this file finished. Upload it again."});
+  else if(r.ok){const j=await r.json(),old=f.pages;Object.assign(f,j);f.pages=j.pages.map((p,i)=>old[i]||p)}}catch(e){}
+ draw();if(files.some(f=>["queued","reading"].includes(f.state)))poll()},900)}
+
+function draw(force){
+ const any=files.length>0;$("intro").hidden=any;$("files").hidden=$("view").hidden=$("save").hidden=!any;if(!any)return;
+ const done=files.flatMap(f=>f.pages),left=done.flatMap(p=>p.fields).filter(open).length;
+ $("files").replaceChildren(...files.flatMap(f=>(f.pages.length>1?f.pages:[null]).map((p,i)=>{const c=el("button","chip"),n=(f.pages.length>1?[p]:f.pages).flatMap(q=>q.fields).filter(open).length;c.append(el("span","",f.name+(f.pages.length>1?", page "+(i+1):"")));
+  c.append(f.state==="failed"?el("i","tag bad","Failed"):f.pages.length?el("i","tag"+(n?" review":""),n?n+" to check":"Ready"):el("i","tag wait",f.state==="queued"?"Waiting":"Reading"));c.lastChild.style.fontStyle="normal";
+  c.setAttribute("aria-pressed",f===cur&&i===at);c.onclick=()=>{cur=f;at=i;draw(1)};return c})));
+ $("csv").disabled=$("json").disabled=!done.length;
+ $("sum").replaceChildren(el("strong","",done.length?plural(done.length,"page")+" read":"Reading"),document.createTextNode(!done.length?". Results appear here as soon as a page is done.":left?`. ${plural(left,"field")} still marked for review in the download.`:". Every field is accepted or checked."));
+ const p=cur.pages[at],key=[files.indexOf(cur),at,!!p,cur.state].join();
+ const src=p?`api/page?id=${cur.id}&n=${at}`:cur.local;if(src&&$("page").getAttribute("src")!==src)$("page").src=src;$("page").hidden=!src;$("beam").hidden=!!p||cur.state==="failed";
+ if(!p)return progress();
+ if(force||key!==drawn){drawn=key;result(p)}}
+
+function progress(){drawn="";const s=$("side"),h=el("div","head");s.replaceChildren(h);
+ if(cur.state==="failed"){h.append(el("h2","","This file wasn’t read"),el("p","",cur.error));const b=el("button","btn","Remove file");b.style.marginTop="18px";b.onclick=()=>{files=files.filter(f=>f!==cur);cur=files[0]||null;at=0;draw(1)};s.append(b);return}
+ h.append(el("h2","",cur.state==="reading"?"Patram is reading":cur.state==="queued"?"Waiting to start":"Uploading"),el("p","",cur.ahead?plural(cur.ahead,"file")+" ahead of this one.":"This usually takes about a minute a page."));
+ const o=el("ol","steps"),n=cur.done%6;STEPS.forEach((t,i)=>o.append(el("li",cur.state!=="reading"?"":i<n?"ok":i===n?"now":"",t)));s.append(o)}
+
+function result(p){const s=$("side"),h=el("div","head"),todo=p.fields.filter(open),rest=p.fields.filter(f=>!open(f));s.replaceChildren(h);
+ h.append(el("h2","",todo.length?plural(todo.length,"field")+(todo.length===1?" needs":" need")+" a check":"Nothing left to check"),el("p","",`${p.fields.length-todo.length} of ${p.fields.length} fields are done.`));
+ if(p.instructions)s.append(el("p","note","This page contains text that tries to give the AI orders, so every field is held for you."));
+ else if(p.faint)s.append(el("p","note","Some printing is unusually pale, so every field is held for you."));
+ else if(p.fields.filter(f=>f.status!=="accept").length>3)s.append(el("p","note","Several fields were unclear. If the page is blurred or tilted, a sharper, straight copy usually needs fewer checks."));
+ for(const f of todo){const c=el("div","ask"),t=el("h3","",label(f)),u=el("ul"),k=el("div","picks"),y=el("div","type"),i=el("input"),b=el("button","btn fill","Confirm");
+  t.append(el("span","tag "+(f.status==="accept"?"wait":f.status),f.status==="abstain"?"Unreadable":f.status==="accept"?"Editing":"Review"));
+  f.reasons.slice(0,2).forEach(r=>u.append(el("li","",r[0].toUpperCase()+r.slice(1).replace(/\.?$/,"."))));
+  const id=f.field.endsWith("gstin"),opts=new Map();if(f.value!=null)opts.set(String(f.value),[]);(f.readings||[]).forEach((v,n)=>{if(v!=null)opts.set(String(v),[...(opts.get(String(v))||[]),READ[n]])});
+  const set=v=>{f.checked=true;f.final=v;f.edit=false;draw(1);const nx=document.querySelector(".ask button");nx?nx.focus({preventScroll:true}):$("csv").focus({preventScroll:true})};
+  opts.forEach((who,v)=>{const q=el("button");q.append(el("b","",show(f,v,p.schema)),el("small","",(who.length?"From the "+who.join(", "):"Best match")+(!id?"":gstin(v)?". Check digit passes":". Check digit fails")));q.onclick=()=>set(v);k.append(q)});
+  const none=el("button");none.append(el("b","","Not on the page"),el("small","","Leave it empty"));none.onclick=()=>set(null);k.append(none);
+  i.placeholder="Or type what the page says";i.setAttribute("aria-label",label(f)+", typed value");b.disabled=true;const w=el("p","warn");w.hidden=true;i.oninput=()=>{b.disabled=!i.value.trim();const bad=id&&i.value.trim().length>14&&!gstin(i.value);w.hidden=!bad;w.textContent="This GSTIN fails its check digit. Compare it with the page once more."};i.onkeydown=e=>{if(e.key==="Enter"&&i.value.trim())set(i.value.trim())};b.onclick=()=>set(i.value.trim());
+  y.append(i,b);c.append(t,u,k,y,w);s.append(c)}
+ if(rest.length){const r=el("div","rows");r.append(el("h3","","Accepted and checked"));for(const f of rest){const w=el("div","row"),v=value(f),e=el("button","","Edit");e.setAttribute("aria-label","Edit "+label(f));e.onclick=()=>{f.edit=true;f.checked=false;draw(1)};w.append(el("span","",label(f)),el("b",v==null?"none":"",show(f,v,p.schema)),el("span","tag"+(f.checked?" wait":""),f.checked?"Checked":"Accept"),e);r.append(w)}s.append(r)}
+ s.append(el("p","",""));s.lastChild.style.cssText="margin-top:22px;font-size:14px;color:var(--mute)";s.lastChild.textContent=`${cur.source}. Read in ${p.seconds} seconds.`}
+
+function save(text,ext,type){const a=el("a"),u=URL.createObjectURL(new Blob([text],{type}));a.href=u;a.download="patram-results."+ext;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)}
+const outcome=f=>f.checked?"checked":f.edit?"review":f.status;
+const cell=x=>{let s=String(x??"");if(/^\s*[=+@\-\t]/.test(s)&&!isFinite(s))s="'"+s;return'"'+s.replaceAll('"','""')+'"'};
+$("csv").onclick=()=>save("\ufeff"+["file,page,field,value,status,approved_by,patram_value,reasons"].concat(files.flatMap(d=>d.pages.flatMap(p=>p.fields.map(f=>{const s=outcome(f);return[d.name,p.page,f.field,value(f),s,s==="checked"?"person":s==="accept"?"system":"",f.value,f.reasons.join("; ")].map(cell).join(",")})))).join("\r\n"),"csv","text/csv");
+$("json").onclick=()=>save(JSON.stringify(files.filter(d=>d.pages.length).map(d=>({file:d.name,type:d.schema,source:d.source,pages:d.pages.map(p=>({page:p.page,seconds:p.seconds,instructions_found:p.instructions,faint_print:p.faint,fields:p.fields.map(f=>({field:f.field,value:value(f),status:outcome(f),patram_value:f.value,patram_status:f.status,score:f.score,readings:f.readings,reasons:f.reasons}))}))})),null,2),"json","application/json");
+$("more").onclick=$("drop").onclick=()=>$("pick").click();$("pick").onchange=e=>{add([...e.target.files]);e.target.value=""};
+$("page").onclick=()=>$("page").classList.toggle("big");
+addEventListener("dragover",e=>{e.preventDefault();document.body.classList.add("drag")});addEventListener("dragleave",e=>{if(!e.relatedTarget)document.body.classList.remove("drag")});
+addEventListener("drop",e=>{e.preventDefault();document.body.classList.remove("drag");if(!$("drop").disabled&&e.dataTransfer.files.length)add([...e.dataTransfer.files])});
+addEventListener("beforeunload",e=>{if(files.some(f=>f.pages.length||["queued","reading"].includes(f.state)))e.preventDefault()});
+document.querySelectorAll(".shots button").forEach(b=>{b.querySelector("i").style.backgroundImage=`url(samples/${b.dataset.s}.png)`;b.onclick=async()=>{document.querySelector("[value=gst]").checked=true;try{const r=await fetch(`samples/${b.dataset.s}.png`);if(!r.ok)throw 0;add([new File([await r.blob()],b.innerText.trim()+".png",{type:"image/png"})])}catch(e){fail("The sample could not be loaded. Try again.")}}});
+async function status(){let r=null;try{const x=await fetch("api/info");r=x.ok?(await x.json()).reader:null}catch(e){}
+ const n=$("state"),say=m=>{n.textContent=m;n.hidden=!m};$("drop").disabled=!r||r.state==="failed";$("samples").hidden=$("drop").disabled;
+ if(!r||r.state==="failed"){say("Live reading isn’t connected here right now. ");const a=el("a","","Open the saved examples");a.href="dashboard.html";n.append(a)}
+ else if(r.state==="loading"){say("Patram is still loading. You can add files now and they will start when it is ready.");setTimeout(status,5000)}
+ else say(r.source.startsWith("Saved")?"This copy has no GPU, so it reads only the sample invoices below, from saved Patram replies.":"")}
+status();
+</script></body></html>
