@@ -107,7 +107,7 @@ def handler(demo, reader):
 
         def do_POST(self):
             u = urlparse(self.path)
-            if u.path != "/api/jobs" or not reader:
+            if u.path not in ("/api/jobs", "/api/report") or not reader:
                 return self.missing()
             size = self.headers.get("Content-Length") or ""
             if not size.isdecimal() or not 0 < int(size) <= MAX_UPLOAD:
@@ -115,9 +115,13 @@ def handler(demo, reader):
                 return self.send({"error": "The file must be under 20 MB."}, code=413)
             q = {k: v[0] for k, v in parse_qs(u.query).items()}
             try:
+                if u.path == "/api/report":
+                    return self.send(reader.report(json.loads(self.rfile.read(int(size)))), "application/pdf")
                 self.send(reader.submit(self.rfile.read(int(size)), q.get("schema", ""), q.get("name", "document")))
             except Refused as e:
                 self.send({"error": str(e)}, code=400)
+            except (KeyError, TypeError, ValueError, AttributeError):
+                self.send({"error": "The request was not understood."}, code=400)
 
         def log_message(self, *args):
             pass
