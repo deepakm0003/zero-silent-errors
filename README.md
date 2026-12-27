@@ -2,17 +2,31 @@
 
 Patram Innovision Hackathon by BharatGen, **Track 3: Zero silent errors**.
 
-Patram 1.5 reads Indian GST tax invoices. Every field comes back with a status:
+**Quick start** • Download [Patram-Demo.html](submission/Patram-Demo.html) and open it in a browser. Compare the GSTIN readings, confirm the correction and inspect the exported CSV. The final receipt demonstrates an accepted mistake.
+
+[Two-page report](submission/Patram-Track-3.pdf) · [Captioned video](submission/Patram-Walkthrough.mp4) · [All results](WRITEUP.md)
+
+**Main result, on 183 public receipts the project had never used, with every rule frozen beforehand:** accepting every answer lets 162 of 1,281 wrong values through. The precision policy accepts 739 fields (57.7%) with 1 wrong, 99.86% accuracy. The balanced policy accepts 965 (75.3%) with 7 wrong, 99.27%. The rest go to a person.
+
+On our synthetic GST invoices, grouped cross-validation cut silent errors from 48 to 18, while coverage fell from 89.9% to 84.9%.
+
+Patram 1.5 reads Indian GST tax invoices and CORD receipts. Every field comes back with a status:
 
 | Status | Meaning |
 |---|---|
-| **accept** | Safe to post automatically. The error rate among accepted answers is held below a target α (e.g. 1%) with probability ≥ 1 − δ |
+| **accept** | Passed the selected threshold and review checks. Errors are still possible. |
 | **review** | A person checks it. We show why, e.g. "GSTIN check digit is wrong; a second way of asking gave a different answer" |
 | **abstain** | The page cannot be read as asked. We ask for a better copy |
 
+## Compare original and tuned readings offline
+
+Open [Patram-Review.html](submission/Patram-Review.html) in a browser. The eight examples include an omitted tax amount, a doubtful GSTIN and a receipt whose printed total conflicts with the benchmark mapping. The first receipt shows 1,500 in the tax row. Choose **Original B**, check the print and confirm the value. Click **Next pending** to continue. Export each completed page before closing the tab. Images are compressed for the portable viewer.
+
+The [policy comparison](submission/review-comparison.json) separates automatic approvals from proposals awaiting review. This optional replay leaves the original demo and its scores intact. To rebuild locally, run `python -m scripts.review_pairs --build`. This needs the original PNGs, the two saved test decision files, and private paired and precision caches under `runs/kaggle_v1/`. The command also generates `runs/kaggle_v1/Patram-Review-All.html` for all 240 pages with relative links to the full-resolution originals. The portable file needs none of those caches.
+
 ## How it decides
 
-Six Patram calls per page. Each is one independent signal:
+Six Patram calls per page provide related signals.
 
 | Prompt | Signal | Track 3 question it answers |
 |---|---|---|
@@ -24,11 +38,37 @@ Six Patram calls per page. Each is one independent signal:
 | (code) | GSTIN check digit, state codes, CGST = SGST, IGST vs CGST/SGST by state, taxable + tax = total, valid GST-era date | Rule checks across fields |
 | (vLLM) | Token log-probabilities over each value's tokens | Token probabilities |
 
-Two rules override the score for every method we compare: a page containing instructions, and amounts that do not add up, always go to review.
+For each gated method, flagged pages and GST amounts that fail the sum check cannot be accepted. The scanner can miss instructions.
 
-The signals feed a calibrated gradient-boosted scorer. The accept threshold is chosen on a held-out calibration split by Learn-then-Test risk control (fixed-sequence testing, Clopper–Pearson bounds).
+The original baseline uses a calibrated gradient-boosted scorer. On separate calibration documents, the search tests score thresholds from strict to loose using a one-sided Clopper-Pearson upper bound. It stops at the first failed test after a minimum sample size. The bound is nominal because fields and repeated scans are correlated. See [results and failures](WRITEUP.md).
 
-## Reproduce
+## Reproduce the submitted results on CPU
+
+Download the repository and run these commands from its root in a Python 3.11 virtual environment. The included replay contains saved replies, original test decisions and derived CORD labels. This check fits both policies and compares every test decision to the release. No API keys, model download or GPU are needed for this step.
+
+```bash
+python -m pip install -r requirements-replay.txt
+python -m pytest -q tests
+python -m scripts.reproduce
+```
+
+Run `python -m scripts.audit_run submission/Patram-Replay.zip` for the original Kaggle decisions and earlier exploratory policies. The fixed 0.98 cutoff and the early strict rules in that audit are historical comparisons. The submitted policy uses `scripts.validate`, including field-specific features, recovery and the faint-print screen. See [the results and caveats](WRITEUP.md).
+
+### Inspect decisions locally
+
+Extract the replay into `runs/kaggle_v1`. For a full local demo using all GST test images and a model you fit yourself, run the following commands. Add `--live http://localhost:8000` to the last command for uploads with a running Patram server. The portable HTML uses nine saved examples and does not transmit data.
+
+```bash
+python -m zipfile -e submission/Patram-Replay.zip runs/kaggle_v1
+python -m scripts.validate --folds --cord-labels runs/kaggle_v1/cord/labels.jsonl
+python app.py --runs runs/kaggle_v1/runs/gst_synth_0of2.jsonl runs/kaggle_v1/runs/gst_synth_1of2.jsonl --gate runs/kaggle_v1/validated/gst_synth.joblib
+```
+
+For the full CORD image viewer, run `python -m benchmarks.cord --out data/cord --train-files 1`, then `python app.py --data data/cord --runs runs/kaggle_v1/runs/cord_0of2.jsonl runs/kaggle_v1/runs/cord_1of2.jsonl --gate runs/kaggle_v1/validated/cord.joblib`. With both datasets present, `python -m scripts.showcase` rebuilds the self-contained demo. Only load model files you built yourself.
+
+The replay includes derived labels, and the demo displays selected original receipt images from [CORD v2, NAVER CLOVA](https://huggingface.co/datasets/naver-clova-ix/cord-v2), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected seven fields and mapped splits for scoring. The invoice images are synthetic. Model weights and credentials are excluded.
+
+## Collect new replies and compare the original baselines
 
 ```bash
 pip install -r requirements.txt
@@ -45,12 +85,12 @@ bash ./Patram1.5-7B/vllm_patch/launch_vllm.sh 0 8000 ./Patram1.5-7B
 python -m scripts.run_patram --data data/gst_synth --out runs/gst_synth.jsonl --backend vllm --workers 16
 
 # 3. score: every table, from the cached replies, no GPU needed
-python evaluate.py --data data/gst_synth --runs runs/gst_synth.jsonl --alpha 0.01
+python evaluate.py --data data/gst_synth --runs runs/gst_synth.jsonl --alpha 0.02
 ```
 
 No GPU of your own? [notebooks/run_on_kaggle.ipynb](notebooks/run_on_kaggle.ipynb) does step 2 on Kaggle's free GPUs with Transformers.
 
-## Use it on an invoice
+## Run the original baseline on an invoice
 
 ```bash
 # score and keep the fitted gate
@@ -92,3 +132,24 @@ notebooks/    Kaggle GPU run
 evaluate.py   one command that prints every table and saves the risk-coverage plot
 tests/        unit tests
 ```
+
+
+### Optional independent OCR and targeted re-reading
+
+The existing frozen Patram/precision workflow remains unchanged. Install Tesseract from its official distribution, or set `TESSERACT_CMD` to the installed executable. Use the optional CLI with an already-running Patram vLLM server:
+
+```powershell
+python -m scripts.ocr_assist invoice.png --schema gst --gate runs/kaggle_v1/precision/gst_synth_precision.joblib --extra-calls 0 --out review.json
+```
+
+New readings are suggestions requiring human review; this command never enables the experimental OCR promotion policy. It can hold a prior approval when a high-confidence labeled OCR reading disagrees. The output contains OCR bounding boxes in the enhanced image coordinate system, review status and reasons. To rerun the original calibration-only CPU experiments:
+
+```powershell
+python -m scripts.evaluate_ocr_recovery
+python -m scripts.evaluate_amount_recovery
+python -m scripts.build_targeted_reread
+```
+
+The last command prepares a **private** Kaggle input archive and the targeted re-read notebook (no reference labels in the model input). Development results are not independent test results.
+
+**Targeted re-read outcome:** Version 1 completed all 294 difficult calibration-field calls. Strict re-reads were correct on 126/294 versus 187/294 for the existing proposals, with four newly correct candidates and 15 newly wrong candidates. No added automatic approval policy is enabled. Use extra calls only as optional human-review evidence.

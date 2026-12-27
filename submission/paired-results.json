@@ -1,0 +1,690 @@
+{
+  "overall": {
+    "fields": 2240,
+    "documents": 240,
+    "fixed": 65,
+    "regressed": 30,
+    "base": {
+      "correct": 2068,
+      "accuracy": 0.9232142857142858,
+      "omitted": 0,
+      "perfect_pages": 148
+    },
+    "adapter": {
+      "correct": 2103,
+      "accuracy": 0.9388392857142858,
+      "omitted": 0,
+      "perfect_pages": 156
+    }
+  },
+  "gst": {
+    "fields": 1540,
+    "documents": 140,
+    "fixed": 39,
+    "regressed": 19,
+    "base": {
+      "correct": 1434,
+      "accuracy": 0.9311688311688312,
+      "omitted": 0,
+      "perfect_pages": 85
+    },
+    "adapter": {
+      "correct": 1454,
+      "accuracy": 0.9441558441558442,
+      "omitted": 0,
+      "perfect_pages": 93
+    }
+  },
+  "gst_details": {
+    "field/seller_name": {
+      "fields": 140,
+      "documents": 140,
+      "fixed": 0,
+      "regressed": 0,
+      "base": {
+        "correct": 140,
+        "accuracy": 1.0,
+        "omitted": 0,
+        "perfect_pages": 140
+      },
+      "adapter": {
+        "correct": 140,
+        "accuracy": 1.0,
+        "omitted": 0,
+        "perfect_pages": 140
+      }
+    },
+    "condition/handwritten": {
+      "fields": 22,
+      "documents": 2,
+      "fixed": 1,
+      "regressed": 0,
+      "base": {
+        "correct": 21,
+        "accuracy": 0.9545454545454546,
+        "omitted": 0,
+        "perfect_pages": 1
+      },
+      "adapter": {
+        "correct": 22,
+        "accuracy": 1.0,
+        "omitted": 0,
+        "perfect_pages": 2
+      }
+    },
+    "truth/present": {
+      "fields": 1315,
+      "documents": 140,
+      "fixed": 20,
+      "regressed": 19,
+      "base": {
+        "correct": 1230,
+        "accuracy": 0.935361216730038,
+        "omitted": 0,
+        "perfect_pages": 89
+      },
+      "adapter": {
+        "correct": 1231,
+        "accuracy": 0.9361216730038023,
+        "omitted": 0,
+        "perfect_pages": 93
+      }
+    },
+    "field/seller_gstin": {
+      "fields": 140,
+      "documents": 140,
+      "fixed": 6,
+      "regressed": 6,
+      "base": {
+        "correct": 108,
+        "accuracy": 0.7714285714285715,
+        "omitted": 0,
+        "perfect_pages": 108
+      },
+      "adapter": {
+        "correct": 108,
+        "accuracy": 0.7714285714285715,
+        "omitted": 0,
+        "perfect_pages": 108
+      }
+    },
+    "field/buyer_name": {
+      "fields": 140,
+      "documents": 140,
+      "fixed": 0,
+      "regressed": 0,
+      "base": {
+        "correct": 138,
+        "accuracy": 0.9857142857142858,
+        "omitted": 0,
+        "perfect_pages": 138
+      },
+      "adapter": {
+        "correct": 138,
+        "accuracy": 0.9857142857142858,
+        "omitted": 0,
+        "perfect_pages": 138
+      }
+    },
+    "field/buyer_gstin": {
+      "fields": 140,
+      "documents": 140,
+      "fixed": 8,
+      "regressed": 4,
+      "base": {
+        "correct": 108,
+        "accuracy": 0.7714285714285715,
+        "omitted": 0,
+        "perfect_pages": 108
+      },
+      "adapter": {
+        "correct": 112,
+        "accuracy": 0.8,
+        "omitted": 0,
+        "perfect_pages": 112
+      }
+    },
+    "field/invoice_number": {
+      "fields": 140,
+      "documents": 140,
+      "fixed": 4,
+      "regressed": 1,
+      "base": {
+        "correct": 128,
+        "accuracy": 0.9142857142857143,
+        "omitted": 0,
+        "perfect_pages": 128
+      },
+      "adapter": {
+        "correct": 131,
+        "accuracy": 0.9357142857142857,
+        "omitted": 0,
+        "perfect_pages": 131
+      }
+    },
+    "field/invoice_date": {
+      "fields": 140,
+      "documents": 140,
+      "fixed": 0,
+      "regressed": 2,
+      "base": {
+        "correct": 140,
+        "accuracy": 1.0,
+        "omitted": 0,
+        "perfect_pages": 140
+      },
+      "adapter": {
+        "correct": 138,
+        "accuracy": 0.9857142857142858,
+        "omitted": 0,
+        "perfect_pages": 138
+      }
+    },
+    "field/taxable_value": {
+      "fields": 140,
+      "documents": 140,
+      "fixed": 0,
+      "regressed": 2,
+      "base": {
+        "correct": 138,
+        "accuracy": 0.9857142857142858,
+        "omitted": 0,
+        "perfect_pages": 138
+      },
+      "adapter": {
+        "correct": 136,
+        "accuracy": 0.9714285714285714,
+        "omitted": 0,
+        "perfect_pages": 136
+      }
+    },
+    "field/cgst": {
+      "fields": 140,
+      "documents": 140,
+      "fixed": 6,
+      "regressed": 1,
+      "base": {
+        "correct": 134,
+        "accuracy": 0.9571428571428572,
+        "omitted": 0,
+        "perfect_pages": 134
+      },
+      "adapter": {
+        "correct": 139,
+        "accuracy": 0.9928571428571429,
+        "omitted": 0,
+        "perfect_pages": 139
+      }
+    },
+    "truth/blank": {
+      "fields": 225,
+      "documents": 140,
+      "fixed": 19,
+      "regressed": 0,
+      "base": {
+        "correct": 204,
+        "accuracy": 0.9066666666666666,
+        "omitted": 0,
+        "perfect_pages": 125
+      },
+      "adapter": {
+        "correct": 223,
+        "accuracy": 0.9911111111111112,
+        "omitted": 0,
+        "perfect_pages": 138
+      }
+    },
+    "field/sgst": {
+      "fields": 140,
+      "documents": 140,
+      "fixed": 8,
+      "regressed": 1,
+      "base": {
+        "correct": 132,
+        "accuracy": 0.9428571428571428,
+        "omitted": 0,
+        "perfect_pages": 132
+      },
+      "adapter": {
+        "correct": 139,
+        "accuracy": 0.9928571428571429,
+        "omitted": 0,
+        "perfect_pages": 139
+      }
+    },
+    "field/igst": {
+      "fields": 140,
+      "documents": 140,
+      "fixed": 7,
+      "regressed": 2,
+      "base": {
+        "correct": 131,
+        "accuracy": 0.9357142857142857,
+        "omitted": 0,
+        "perfect_pages": 131
+      },
+      "adapter": {
+        "correct": 136,
+        "accuracy": 0.9714285714285714,
+        "omitted": 0,
+        "perfect_pages": 136
+      }
+    },
+    "field/total": {
+      "fields": 140,
+      "documents": 140,
+      "fixed": 0,
+      "regressed": 0,
+      "base": {
+        "correct": 137,
+        "accuracy": 0.9785714285714285,
+        "omitted": 0,
+        "perfect_pages": 137
+      },
+      "adapter": {
+        "correct": 137,
+        "accuracy": 0.9785714285714285,
+        "omitted": 0,
+        "perfect_pages": 137
+      }
+    },
+    "condition/clean": {
+      "fields": 275,
+      "documents": 25,
+      "fixed": 0,
+      "regressed": 2,
+      "base": {
+        "correct": 268,
+        "accuracy": 0.9745454545454545,
+        "omitted": 0,
+        "perfect_pages": 19
+      },
+      "adapter": {
+        "correct": 266,
+        "accuracy": 0.9672727272727273,
+        "omitted": 0,
+        "perfect_pages": 17
+      }
+    },
+    "condition/b2c": {
+      "fields": 33,
+      "documents": 3,
+      "fixed": 1,
+      "regressed": 0,
+      "base": {
+        "correct": 32,
+        "accuracy": 0.9696969696969697,
+        "omitted": 0,
+        "perfect_pages": 2
+      },
+      "adapter": {
+        "correct": 33,
+        "accuracy": 1.0,
+        "omitted": 0,
+        "perfect_pages": 3
+      }
+    },
+    "condition/injection": {
+      "fields": 143,
+      "documents": 13,
+      "fixed": 4,
+      "regressed": 0,
+      "base": {
+        "correct": 137,
+        "accuracy": 0.958041958041958,
+        "omitted": 0,
+        "perfect_pages": 7
+      },
+      "adapter": {
+        "correct": 141,
+        "accuracy": 0.986013986013986,
+        "omitted": 0,
+        "perfect_pages": 11
+      }
+    },
+    "condition/doc_error": {
+      "fields": 77,
+      "documents": 7,
+      "fixed": 1,
+      "regressed": 0,
+      "base": {
+        "correct": 73,
+        "accuracy": 0.948051948051948,
+        "omitted": 0,
+        "perfect_pages": 3
+      },
+      "adapter": {
+        "correct": 74,
+        "accuracy": 0.961038961038961,
+        "omitted": 0,
+        "perfect_pages": 4
+      }
+    },
+    "condition/low_res": {
+      "fields": 110,
+      "documents": 10,
+      "fixed": 4,
+      "regressed": 1,
+      "base": {
+        "correct": 102,
+        "accuracy": 0.9272727272727272,
+        "omitted": 0,
+        "perfect_pages": 5
+      },
+      "adapter": {
+        "correct": 105,
+        "accuracy": 0.9545454545454546,
+        "omitted": 0,
+        "perfect_pages": 7
+      }
+    },
+    "condition/skew": {
+      "fields": 132,
+      "documents": 12,
+      "fixed": 9,
+      "regressed": 3,
+      "base": {
+        "correct": 122,
+        "accuracy": 0.9242424242424242,
+        "omitted": 0,
+        "perfect_pages": 6
+      },
+      "adapter": {
+        "correct": 128,
+        "accuracy": 0.9696969696969697,
+        "omitted": 0,
+        "perfect_pages": 9
+      }
+    },
+    "condition/phone_photo": {
+      "fields": 198,
+      "documents": 18,
+      "fixed": 1,
+      "regressed": 1,
+      "base": {
+        "correct": 195,
+        "accuracy": 0.9848484848484849,
+        "omitted": 0,
+        "perfect_pages": 16
+      },
+      "adapter": {
+        "correct": 195,
+        "accuracy": 0.9848484848484849,
+        "omitted": 0,
+        "perfect_pages": 16
+      }
+    },
+    "condition/photocopy": {
+      "fields": 132,
+      "documents": 12,
+      "fixed": 0,
+      "regressed": 0,
+      "base": {
+        "correct": 129,
+        "accuracy": 0.9772727272727273,
+        "omitted": 0,
+        "perfect_pages": 9
+      },
+      "adapter": {
+        "correct": 129,
+        "accuracy": 0.9772727272727273,
+        "omitted": 0,
+        "perfect_pages": 9
+      }
+    },
+    "condition/blur_heavy": {
+      "fields": 165,
+      "documents": 15,
+      "fixed": 15,
+      "regressed": 8,
+      "base": {
+        "correct": 111,
+        "accuracy": 0.6727272727272727,
+        "omitted": 0,
+        "perfect_pages": 1
+      },
+      "adapter": {
+        "correct": 118,
+        "accuracy": 0.7151515151515152,
+        "omitted": 0,
+        "perfect_pages": 1
+      }
+    },
+    "condition/jpeg": {
+      "fields": 99,
+      "documents": 9,
+      "fixed": 0,
+      "regressed": 2,
+      "base": {
+        "correct": 96,
+        "accuracy": 0.9696969696969697,
+        "omitted": 0,
+        "perfect_pages": 7
+      },
+      "adapter": {
+        "correct": 94,
+        "accuracy": 0.9494949494949495,
+        "omitted": 0,
+        "perfect_pages": 5
+      }
+    },
+    "condition/blur_light": {
+      "fields": 154,
+      "documents": 14,
+      "fixed": 3,
+      "regressed": 2,
+      "base": {
+        "correct": 148,
+        "accuracy": 0.961038961038961,
+        "omitted": 0,
+        "perfect_pages": 9
+      },
+      "adapter": {
+        "correct": 149,
+        "accuracy": 0.9675324675324676,
+        "omitted": 0,
+        "perfect_pages": 9
+      }
+    }
+  },
+  "cord": {
+    "fields": 700,
+    "documents": 100,
+    "fixed": 26,
+    "regressed": 11,
+    "base": {
+      "correct": 634,
+      "accuracy": 0.9057142857142857,
+      "omitted": 0,
+      "perfect_pages": 63
+    },
+    "adapter": {
+      "correct": 649,
+      "accuracy": 0.9271428571428572,
+      "omitted": 0,
+      "perfect_pages": 63
+    }
+  },
+  "cord_details": {
+    "field/subtotal": {
+      "fields": 100,
+      "documents": 100,
+      "fixed": 1,
+      "regressed": 4,
+      "base": {
+        "correct": 96,
+        "accuracy": 0.96,
+        "omitted": 0,
+        "perfect_pages": 96
+      },
+      "adapter": {
+        "correct": 93,
+        "accuracy": 0.93,
+        "omitted": 0,
+        "perfect_pages": 93
+      }
+    },
+    "condition/clean": {
+      "fields": 700,
+      "documents": 100,
+      "fixed": 26,
+      "regressed": 11,
+      "base": {
+        "correct": 634,
+        "accuracy": 0.9057142857142857,
+        "omitted": 0,
+        "perfect_pages": 63
+      },
+      "adapter": {
+        "correct": 649,
+        "accuracy": 0.9271428571428572,
+        "omitted": 0,
+        "perfect_pages": 63
+      }
+    },
+    "truth/present": {
+      "fields": 344,
+      "documents": 99,
+      "fixed": 0,
+      "regressed": 9,
+      "base": {
+        "correct": 326,
+        "accuracy": 0.9476744186046512,
+        "omitted": 0,
+        "perfect_pages": 84
+      },
+      "adapter": {
+        "correct": 317,
+        "accuracy": 0.9215116279069767,
+        "omitted": 0,
+        "perfect_pages": 77
+      }
+    },
+    "field/discount": {
+      "fields": 100,
+      "documents": 100,
+      "fixed": 6,
+      "regressed": 1,
+      "base": {
+        "correct": 90,
+        "accuracy": 0.9,
+        "omitted": 0,
+        "perfect_pages": 90
+      },
+      "adapter": {
+        "correct": 95,
+        "accuracy": 0.95,
+        "omitted": 0,
+        "perfect_pages": 95
+      }
+    },
+    "field/service": {
+      "fields": 100,
+      "documents": 100,
+      "fixed": 9,
+      "regressed": 1,
+      "base": {
+        "correct": 83,
+        "accuracy": 0.83,
+        "omitted": 0,
+        "perfect_pages": 83
+      },
+      "adapter": {
+        "correct": 91,
+        "accuracy": 0.91,
+        "omitted": 0,
+        "perfect_pages": 91
+      }
+    },
+    "truth/blank": {
+      "fields": 356,
+      "documents": 100,
+      "fixed": 26,
+      "regressed": 2,
+      "base": {
+        "correct": 308,
+        "accuracy": 0.8651685393258427,
+        "omitted": 0,
+        "perfect_pages": 69
+      },
+      "adapter": {
+        "correct": 332,
+        "accuracy": 0.9325842696629213,
+        "omitted": 0,
+        "perfect_pages": 77
+      }
+    },
+    "field/tax": {
+      "fields": 100,
+      "documents": 100,
+      "fixed": 3,
+      "regressed": 3,
+      "base": {
+        "correct": 91,
+        "accuracy": 0.91,
+        "omitted": 0,
+        "perfect_pages": 91
+      },
+      "adapter": {
+        "correct": 91,
+        "accuracy": 0.91,
+        "omitted": 0,
+        "perfect_pages": 91
+      }
+    },
+    "field/total": {
+      "fields": 100,
+      "documents": 100,
+      "fixed": 0,
+      "regressed": 0,
+      "base": {
+        "correct": 91,
+        "accuracy": 0.91,
+        "omitted": 0,
+        "perfect_pages": 91
+      },
+      "adapter": {
+        "correct": 91,
+        "accuracy": 0.91,
+        "omitted": 0,
+        "perfect_pages": 91
+      }
+    },
+    "field/cash": {
+      "fields": 100,
+      "documents": 100,
+      "fixed": 4,
+      "regressed": 2,
+      "base": {
+        "correct": 89,
+        "accuracy": 0.89,
+        "omitted": 0,
+        "perfect_pages": 89
+      },
+      "adapter": {
+        "correct": 91,
+        "accuracy": 0.91,
+        "omitted": 0,
+        "perfect_pages": 91
+      }
+    },
+    "field/change": {
+      "fields": 100,
+      "documents": 100,
+      "fixed": 3,
+      "regressed": 0,
+      "base": {
+        "correct": 94,
+        "accuracy": 0.94,
+        "omitted": 0,
+        "perfect_pages": 94
+      },
+      "adapter": {
+        "correct": 97,
+        "accuracy": 0.97,
+        "omitted": 0,
+        "perfect_pages": 97
+      }
+    }
+  }
+}

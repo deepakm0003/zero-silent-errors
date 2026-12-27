@@ -1,0 +1,108 @@
+{
+  "policy": {
+    "schema": "cord",
+    "strict_gst": false,
+    "reconcile": true,
+    "alpha": 0.02,
+    "seed": 0,
+    "selection": {
+      "kind": "trees",
+      "n": 530,
+      "wrong": 6,
+      "bound": 0.019786907818525587,
+      "tau": 0.8786547026925143
+    },
+    "candidates": [
+      {
+        "kind": "linear",
+        "n": 442,
+        "wrong": 4,
+        "bound": 0.01800343433605294,
+        "tau": 0.9655743233981463
+      },
+      {
+        "kind": "trees",
+        "n": 530,
+        "wrong": 6,
+        "bound": 0.019786907818525587,
+        "tau": 0.8786547026925143
+      },
+      {
+        "kind": "boost",
+        "n": 503,
+        "wrong": 5,
+        "bound": 0.01836042325664349,
+        "tau": 0.9361872923098508
+      }
+    ],
+    "scan": false
+  },
+  "calibration_before_scan": {
+    "fields": 700,
+    "raw_wrong": 103,
+    "recovered": 0,
+    "spoiled": 0,
+    "revised_wrong": 103,
+    "accepted": 530,
+    "wrong": 6,
+    "accepted_values": 273,
+    "wrong_values": 1,
+    "review": 168,
+    "abstain": 2,
+    "images": 100,
+    "fully_automated": 15,
+    "bad_auto_pages": 0,
+    "errors_by_field": {
+      "tax": 3,
+      "cash": 1,
+      "change": 1,
+      "total": 1
+    }
+  },
+  "test": {
+    "fields": 700,
+    "raw_wrong": 117,
+    "recovered": 0,
+    "spoiled": 0,
+    "revised_wrong": 117,
+    "accepted": 484,
+    "wrong": 5,
+    "accepted_values": 249,
+    "wrong_values": 3,
+    "review": 212,
+    "abstain": 4,
+    "images": 100,
+    "fully_automated": 15,
+    "bad_auto_pages": 0,
+    "errors_by_field": {
+      "discount": 1,
+      "subtotal": 2,
+      "cash": 1,
+      "total": 1
+    }
+  },
+  "conditions": {
+    "clean": {
+      "fields": 700,
+      "raw_wrong": 117,
+      "recovered": 0,
+      "spoiled": 0,
+      "revised_wrong": 117,
+      "accepted": 484,
+      "wrong": 5,
+      "accepted_values": 249,
+      "wrong_values": 3,
+      "review": 212,
+      "abstain": 4,
+      "images": 100,
+      "fully_automated": 15,
+      "bad_auto_pages": 0,
+      "errors_by_field": {
+        "discount": 1,
+        "subtotal": 2,
+        "cash": 1,
+        "total": 1
+      }
+    }
+  }
+}
