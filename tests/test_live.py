@@ -36,7 +36,7 @@ def test_pdf_pages_and_limit():
                 live.open_pages(buf.getvalue())
 
 
-@pytest.mark.parametrize("raw", [b"not an image", b"%PDF-1.7 broken", png((100, 100))])
+@pytest.mark.parametrize("raw", [b"PK\x03\x04 a Word file", b"not an image", b"%PDF-1.7 broken", png((100, 100))])
 def test_bad_files_are_refused_with_a_reason(raw):
     with pytest.raises(live.Refused):
         live.open_pages(raw)
@@ -78,3 +78,34 @@ def test_jobs_report_progress_and_one_failure_does_not_stop_the_next(monkeypatch
     assert r.page(b["id"], 0)[:2] == b"\xff\xd8" and r.page(b["id"], 1) is None and r.view("guess") is None
     with pytest.raises(live.Refused):
         r.submit(png(), "passport")
+
+
+@pytest.mark.parametrize("kind", ["WEBP", "BMP", "GIF", "TIFF", "HEIF"])
+def test_common_image_types_open(kind):
+    assert live.open_pages(png(format=kind))[0].size == (620, 877)
+
+
+def test_scanned_tiff_pages_and_16_bit_grey():
+    buf = io.BytesIO()
+    pages = [Image.new("L", (620, 877), v) for v in (255, 0)]
+    pages[0].save(buf, "TIFF", save_all=True, append_images=pages[1:])
+    assert [p.getpixel((9, 9))[0] for p in live.open_pages(buf.getvalue())] == [255, 0]
+    buf = io.BytesIO()
+    Image.new("I;16", (620, 877), 128*256).save(buf, "TIFF")
+    assert live.open_pages(buf.getvalue())[0].getpixel((9, 9))[0] == 128
+
+
+def test_report_uses_server_decisions_and_marks_a_persons_answers():
+    import pypdfium2
+    r = live.Reader.__new__(live.Reader)
+    r.source = "test"
+    field = lambda n, v, s: dict(field=n, value=v, status=s, reasons=["Check <b>this</b> & that."])  # noqa: E731
+    r.jobs = {"k": dict(name="a & b <c>.png", schema="gst", images=[png(format="JPEG")], pages=[
+        dict(fields=[field("total", 272496.0, "accept"), field("cgst", 5, "review"), field("sgst", None, "review")])])}
+    pdf = pypdfium2.PdfDocument(r.report([{"id": "k", "answers": {"0.cgst": "7"}}]))
+    text = pdf[0].get_textpage().get_text_range()
+    pdf.close()
+    assert "2,72,496.00" in text and "7.00" in text and "a & b <c>.png" in text
+    assert "Fields: 1 accepted, 1 checked by a person, 1 waiting for a check" in text.replace("\r\n", " ")
+    with pytest.raises(live.Refused):
+        r.report([{"id": "gone"}])

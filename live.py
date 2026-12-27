@@ -12,7 +12,8 @@ import time
 from pathlib import Path
 from zipfile import ZipFile
 
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, ImageSequence
+from pillow_heif import register_heif_opener
 
 from zse.client import MAX_SIDE, HFClient, VLLMClient, load_image
 from zse.pipeline import PROMPT_IDS, Gate, read_document
@@ -22,44 +23,62 @@ HERE = Path(__file__).resolve().parent
 SCHEMAS = {"gst": "gst_synth", "cord": "cord"}
 SAMPLES = ("gst_0023_clean", "gst_0022_clean__blur_heavy", "gst_0079_doc_error")
 MAX_PAGES, MAX_WAITING, KEEP_SECONDS = 5, 20, 3600
+FORMATS = ("PNG", "JPEG", "WEBP", "TIFF", "BMP", "GIF", "HEIF")  # HEIF is what iPhones save
 Image.MAX_IMAGE_PIXELS = 60_000_000
+register_heif_opener()
 
 
 class Refused(ValueError):
     """The message is written for the person who uploaded the file."""
 
 
+def upright(im):
+    """One frame as an upright RGB page on white."""
+    im = ImageOps.exif_transpose(im)
+    if im.mode.startswith("I"):  # 16-bit scans: keep the top eight bits instead of clipping to white
+        im = im.convert("I").point(lambda v: v/256).convert("L")
+    if im.mode in ("RGBA", "LA", "PA") or "transparency" in im.info:
+        im = im.convert("RGBA")
+        im = Image.alpha_composite(Image.new("RGBA", im.size, "white"), im)
+    return im.convert("RGB")
+
+
+def check_count(n):
+    if not 0 < n <= MAX_PAGES:
+        raise Refused(f"This file has {n} pages. The limit is {MAX_PAGES}.")
+
+
 def open_pages(raw):
-    """A PNG or JPG, or a PDF of up to five pages, as upright RGB images."""
-    if raw[:5] == b"%PDF-":
+    """Any common image, a multi-page TIFF or a PDF, as upright RGB pages."""
+    if b"%PDF-" in raw[:1024]:
         import pypdfium2
         try:
             pdf = pypdfium2.PdfDocument(raw)
-            count = len(pdf)
         except pypdfium2.PdfiumError:
             raise Refused("This PDF could not be opened. It may be locked or damaged.")
-        if not 0 < count <= MAX_PAGES:
-            raise Refused(f"This PDF has {count} pages. The limit is {MAX_PAGES}.")
         try:
+            check_count(len(pdf))
             return [p.render(scale=MAX_SIDE/max(p.get_size())).to_pil().convert("RGB") for p in pdf]
         finally:
             pdf.close()
+    if raw[:4] in (b"PK\x03\x04", b"\xd0\xcf\x11\xe0"):
+        raise Refused("Word, Excel and zip files can\u2019t be read directly. Save the document as a PDF and upload that.")
     try:
-        im = Image.open(io.BytesIO(raw), formats=("PNG", "JPEG"))
+        im = Image.open(io.BytesIO(raw), formats=FORMATS)
         if im.width*im.height > Image.MAX_IMAGE_PIXELS:
             raise Refused("This image is too large. Use one under 60 megapixels.")
-        im = ImageOps.exif_transpose(im)
-        if im.mode in ("RGBA", "LA", "PA") or "transparency" in im.info:
-            im = im.convert("RGBA")
-            im = Image.alpha_composite(Image.new("RGBA", im.size, "white"), im)
-        im = im.convert("RGB")
+        if im.format == "TIFF":  # scanners save several pages in one file
+            check_count(im.n_frames)
+            pages = [upright(f.copy()) for f in ImageSequence.Iterator(im)]
+        else:
+            pages = [upright(im)]
     except Refused:
         raise
     except Exception:
-        raise Refused("This file could not be opened. Use a PNG, JPG or PDF.")
-    if min(im.size) < 200:
+        raise Refused("This file could not be opened. Use a photo, a scan or a PDF.")
+    if any(min(p.size) < 200 for p in pages):
         raise Refused("This image is too small to read. Use one at least 200 pixels wide and tall.")
-    return [im]
+    return pages
 
 
 def same_model(path):
@@ -129,11 +148,30 @@ class Reader:
             return None
         ahead = sum(o["state"] in ("queued", "reading") and o["made"] < j["made"] for o in list(self.jobs.values()))
         return {k: v for k, v in j.items() if k not in ("raw", "images", "made")} | {
-            "ahead": ahead if j["state"] == "queued" else 0, "source": self.source}
+            "ahead": ahead if j["state"] == "queued" else 0, "source": self.source, "images": len(j["images"])}
 
     def page(self, key, n):
         j = self.jobs.get(key)
         return j["images"][n] if j and 0 <= n < len(j["images"]) else None
+
+    def report(self, files):
+        """A PDF of finished pages. Only a person's own answers come from the browser; the rest is what was decided here."""
+        pages = []
+        for f in files:
+            j = self.jobs.get(f["id"])
+            if not j:
+                raise Refused("These results have expired on the server. Upload the file again, or download the CSV.")
+            for n, p in enumerate(list(j["pages"])):
+                answers, fields = f.get("answers", {}), []
+                for x in p["fields"]:
+                    key = f"{n}.{x['field']}"
+                    mine = {"value": None if answers[key] is None else str(answers[key])[:300], "status": "checked"} if key in answers else {}
+                    fields.append(x | mine)
+                pages.append(dict(name=j["name"], page=n+1, schema=j["schema"], image=j["images"][n], fields=fields))
+        if not pages:
+            raise Refused("No page has been read yet.")
+        from report import build
+        return build(pages, self.source)
 
     def run(self):
         try:
