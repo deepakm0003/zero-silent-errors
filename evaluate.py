@@ -19,7 +19,7 @@ import numpy as np  # noqa: E402
 from joblib import Parallel, delayed  # noqa: E402
 
 from zse.features import complete, doc_rows, injection_outcomes, load_cache  # noqa: E402
-from zse.gate import GROUPS, Scorer, choose_threshold, decide  # noqa: E402
+from zse.gate import GROUPS, Scorer, decide, threshold_report  # noqa: E402
 from zse.metrics import aurc, coverage_at_risk, ece  # noqa: E402
 from zse.pipeline import Gate  # noqa: E402
 from zse.schema import ACCEPT, ABSTAIN, REVIEW  # noqa: E402
@@ -30,7 +30,7 @@ BASELINES = {
     "Patram stated confidence only": "verbal_conf",
     "token log-probabilities only": "logprob",
     "agreement (2 prompts + crops) only": "agreement",
-    "GST rule checks only": "rules",
+    "rule checks only": "rules",
 }
 
 
@@ -54,17 +54,17 @@ def table(title, header, rows):
 
 
 def pct(x):
-    return f"{100 * x:.1f}%"
+    return f"{100 * x:.1f}%" if x is not None else "N/A"
 
 
-def gated(rows, scores, tau):
-    st = [decide(r, s, tau) for r, s in zip(rows, scores)]
+def gated(rows, scores, tau, *, strict_gst=False):
+    st = [decide(r, s, tau, strict_gst=strict_gst) for r, s in zip(rows, scores)]
     acc = [r for r, s in zip(rows, st) if s == ACCEPT]
     n = len(rows)
     wrong = sum(1 - r["correct"] for r in acc)
     return {
         "accepted": len(acc) / n, "review": st.count(REVIEW) / n, "abstain": st.count(ABSTAIN) / n,
-        "err_accepted": wrong / len(acc) if acc else 0.0, "silent_errors": wrong, "n": n, "statuses": st,
+        "err_accepted": wrong / len(acc) if acc else None, "silent_errors": wrong, "n": n, "statuses": st,
     }
 
 
@@ -78,11 +78,12 @@ def main():
     ap.add_argument("--data", default="data/gst_synth")
     ap.add_argument("--runs", nargs="+", default=["runs/gst_synth.jsonl"], help="one or more reply caches")
     ap.add_argument("--alpha", type=float, default=0.01, help="max error rate among accepted answers")
-    ap.add_argument("--delta", type=float, default=0.1, help="allowed chance that the guarantee fails")
+    ap.add_argument("--delta", type=float, default=0.1, help="nominal tail probability for the calibration bound")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default="results")
     ap.add_argument("--jobs", type=int, default=4, help="scorers fitted in parallel")
     ap.add_argument("--save-gate", default="", help="save the combined gate here, e.g. models/gate_gst.joblib")
+    ap.add_argument("--strict-gst", action="store_true", help="add experimental GST review checks after thresholding")
     a = ap.parse_args()
 
     labels = [json.loads(x) for x in open(Path(a.data) / "labels.jsonl", encoding="utf-8")]
@@ -112,6 +113,10 @@ def main():
     print(f"\n{len(cache)} documents, {len(rows)} field answers "
           f"(train {len(sp['train'])}, calibration {len(sp['cal'])}, test {len(sp['test'])})")
     test = sp["test"]
+    if any(not part for part in sp.values()):
+        ap.error("need matched replies and labels in train, calibration and test")
+    if a.strict_gst and any(r["schema"] != "gst" for r in rows):
+        ap.error("--strict-gst applies only to GST invoices")
 
     # 1. Raw Patram accuracy (no gate)
     by = defaultdict(list)
@@ -129,24 +134,31 @@ def main():
                 f"{aurc(np.ones(len(test)), corr):.4f}", "", "")]
     curves = {}
     methods = {label: (group,) for label, group in BASELINES.items()}
-    methods["combined (ours)"] = tuple(GROUPS)
+    combined = "combined + GST checks (exploratory)" if a.strict_gst else "combined (ours)"
+    methods[combined] = tuple(GROUPS)
     # fit every scorer (methods, then the leave-one-out ablation) in parallel worker processes
     drops = [tuple(x for x in GROUPS if x != g) for g in GROUPS]
     fitted = Parallel(n_jobs=a.jobs)(delayed(fit_and_score)(g, a.seed, sp["train"], sp["cal"], test)
                                      for g in list(methods.values()) + drops)
+    calibration = {}
+    e = eligible(sp["cal"])
     for name, (sc, cal_s, test_s) in zip(methods, fitted):
-        e = eligible(sp["cal"])
-        tau = choose_threshold(cal_s[e], [sp["cal"][i]["correct"] for i in e], a.alpha, a.delta)
-        g = gated(test, test_s, tau)
+        calibration[name] = threshold_report(cal_s[e], [sp["cal"][i]["correct"] for i in e], a.alpha, a.delta)
+        point = calibration[name]["selected"]
+        tau = point["threshold"] if point else np.inf
+        g = gated(test, test_s, tau, strict_gst=a.strict_gst and name == combined)
         results.append((name, pct(g["accepted"]), pct(g["err_accepted"]), g["silent_errors"], pct(g["review"]),
                         pct(g["abstain"]), f"{aurc(test_s, corr):.4f}", pct(coverage_at_risk(test_s, corr, a.alpha)),
                         f"{ece(test_s, corr):.3f}"))
         curves[name] = (test_s, corr)
-        if name == "combined (ours)":
+        if name == combined:
             best_scores, best_tau, best_g, best_sc = test_s, tau, g, sc
-    table(f"2. Trust signals compared at alpha = {a.alpha} (error among accepted, guaranteed with prob {1 - a.delta})",
+    table(f"2. Trust signals at target error {pct(a.alpha)} (nominal calibration confidence {pct(1-a.delta)})",
           ["method", "accepted", "error in accepted", "silent errors", "review", "abstain", "AURC (lower better)",
-           f"best possible accept @ {pct(a.alpha)} err", "ECE"], results)
+           f"score-only test oracle @ {pct(a.alpha)} err", "ECE"], results)
+    print("N/A means no accepted fields. AURC and oracle group tied scores and exclude review overrides.")
+    print("Correlated fields and scans limit confidence. No per-document or subgroup guarantee applies.")
+    print("Combined calibration before any extra GST checks:", json.dumps(calibration[combined]))
 
     # 3. Ablation: drop one signal group at a time
     abl = []
@@ -198,9 +210,11 @@ def main():
 
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    (out / "calibration.json").write_text(json.dumps({"alpha": a.alpha, "delta": a.delta,
+        "strict_gst": a.strict_gst, "methods": calibration}, indent=2), encoding="utf-8")
     if a.save_gate:
         Gate(best_sc, best_tau, {"schema": test[0]["schema"], "alpha": a.alpha, "delta": a.delta, "seed": a.seed,
-                                 "mock": "mock" in backends}).save(a.save_gate)
+                                 "strict_gst": a.strict_gst, "mock": "mock" in backends}).save(a.save_gate)
         print(f"\nSaved the gate to {a.save_gate}")
     with open(out / "risk_coverage.json", "w") as fh:
         json.dump({k: {"scores": list(map(float, s)), "correct": c} for k, (s, c) in curves.items()}, fh)

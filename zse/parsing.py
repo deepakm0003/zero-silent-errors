@@ -85,7 +85,7 @@ def parse_prompt_a(text, fields=FIELDS):
     out = {}
     for k in fields:
         out[k] = parse_field_entry(data.get(k)) if ok else parse_field_entry(None)
-    return {"parse_ok": ok, "fields": out}
+    return {"parse_ok": ok, "fields": out, "seen": set(data) & set(fields) if ok else set()}
 
 
 def parse_key_lines(text, fields=FIELDS):
@@ -96,7 +96,7 @@ def parse_key_lines(text, fields=FIELDS):
         if m and m.group(1).lower() in fields:
             v, _ = strip_tags(m.group(2).strip().strip('"'))
             out[m.group(1).lower()] = None if (not v or ABSTAIN_PATTERNS.search(v) or v.lower() in {"null", "none"}) else v
-    return {"parse_ok": bool(out), "fields": {k: out.get(k) for k in fields}}
+    return {"parse_ok": bool(out), "fields": {k: out.get(k) for k in fields}, "seen": set(out)}
 
 
 def parse_single_value(text):

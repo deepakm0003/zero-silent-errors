@@ -3,6 +3,7 @@ __pycache__/
 .pytest_cache/
 Patram1.5-7B/
 runs/mock*.jsonl
+runs/kaggle_v1/
 results_mock/
 models/mock*
 data/cord/

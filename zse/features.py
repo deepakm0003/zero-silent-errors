@@ -45,7 +45,7 @@ def _num(x, default=0.0):
         return default
 
 
-def doc_rows(rec, replies):
+def doc_rows(rec, replies, *, reconcile=False):
     """rec: label record. replies: prompt_id -> cached reply dict. Returns list of per-field rows."""
     schema = rec.get("schema", "gst")
     fields = fields_of(schema)
@@ -56,11 +56,20 @@ def doc_rows(rec, replies):
     raw_b = _unreadable_keys(replies.get("B", {}).get("text"))
     raw_c = _unreadable_keys(replies.get("C_top", {}).get("text")) | _unreadable_keys(replies.get("C_bottom", {}).get("text"))
     q = extract_json(replies.get("D", {}).get("text")) or {}
+    if not isinstance(q, dict):
+        q = {}
     e_text = (replies.get("E", {}).get("text") or "").strip()
     injection_flag = int(bool(e_text) and not re.fullmatch(r"(?i)\W*none\W*", e_text))
 
     # final answer: prompt A, or B if A did not parse
     final = {k: (a["fields"][k]["value"] if a["parse_ok"] else b["fields"][k]) for k in fields}
+    first = final.copy()
+    views = {k: [p["fields"][k] for p in (b, ct, cb)] for k in fields}
+    if reconcile and schema == "gst" and not injection_flag and a["parse_ok"]:
+        from .reconcile import recover
+        for k in fields:
+            if not a["fields"][k]["abstained"] and k in a["seen"]:
+                final[k] = recover(k, first[k], views[k])
     rule_checks = check_fields(final, schema)
     a_text, a_toks = replies.get("A", {}).get("text") or "", replies.get("A", {}).get("tokens") or []
 
@@ -94,6 +103,9 @@ def doc_rows(rec, replies):
         }
         feats["n_agree"] = feats["agree_b"] + feats["agree_crop"]
         feats["lp_min_prob"] = math.exp(feats["lp_min"]) if lp else 1.0
+        if reconcile:
+            from .reconcile import enrich
+            enrich(feats, k, first, final, views, (a, b, ct, cb), rule_checks[k], schema)
         truth = rec["fields"].get(k)
         rows.append({
             "doc_id": rec["doc_id"], "base_id": rec.get("base_id", rec["doc_id"]), "field": k, "schema": schema,
@@ -102,7 +114,7 @@ def doc_rows(rec, replies):
             "unreadable": int(fa["abstained"] and final[k] is None) or int(k in raw_b and k in raw_c),
             # amounts that do not add up: misread, or a faulty invoice. Either way a person must look.
             "conflict": int(rule_checks[k].get("sum_matches") == 0),
-            "why": fa["why"], "feats": feats,
+            "why": fa["why"], "feats": feats, "original": first[k], "views": views[k],
         })
     return rows
 

@@ -7,10 +7,11 @@ from pathlib import Path
 
 from .client import crops, load_image
 from .features import doc_rows
-from .gate import Scorer, decide
+from .gate import Scorer, decide, gst_review_reason
 from .prompts import MAX_TOKENS, prompts_for
 from .schema import ABSTAIN, REVIEW, fields_of
 from .validators import check_fields
+from .reconcile import hold_reason
 
 PROMPT_IDS = ("A", "B", "C_top", "C_bottom", "D", "E")
 
@@ -71,19 +72,34 @@ def reasons(row, checks, status):
     return out
 
 
-def judge(rec, replies, gate):
+def judge(rec, replies, gate, *, faint=False):
     """Score already-collected replies. rec needs doc_id and schema; labels are not used."""
     schema = rec.get("schema", "gst")
     if gate.info.get("schema", schema) != schema:
         raise ValueError(f"gate was fitted for {gate.info['schema']}, not {schema}")
-    rows = doc_rows({**rec, "fields": rec.get("fields") or {}}, replies)
+    enhanced = gate.info.get("reconcile", False)
+    rows = doc_rows({"doc_id": rec["doc_id"], "fields": {}, "schema": schema}, replies, reconcile=enhanced)
+    if gate.info.get("precision"):
+        from .precision import enrich_page
+        enrich_page(rows, replies)
     checks = check_fields({r["field"]: r["pred"] for r in rows}, schema)
     out = []
+    strict = gate.info.get("strict_gst", False)
     for r, s in zip(rows, gate.scorer.score(rows)):
-        st = decide(r, s, gate.tau)
+        st = decide(r, s, gate.tau, strict_gst=strict)
+        why = reasons(r, checks[r["field"]], st)
+        if strict and st == REVIEW and (reason := gst_review_reason(r)):
+            why = [reason] + [w for w in why if w != "trust score is below the accept threshold"]
+        if enhanced and st == REVIEW and (reason := hold_reason(r)):
+            why = [reason] + [w for w in why if w != "trust score is below the accept threshold"]
+        if faint and st != ABSTAIN:
+            st = REVIEW
+            why = ["Unusually pale printing needs a visual check."] + why
         out.append({"field": r["field"], "label": fields_of(schema)[r["field"]][0], "value": r["pred"],
-                    "status": st, "score": round(float(s), 4), "reasons": reasons(r, checks[r["field"]], st)})
-    return {"doc_id": rec["doc_id"], "schema": schema, "fields": out}
+                    "readings": [r["original"], *r["views"]], "recovered": bool(r["feats"].get("changed")),
+                    "status": st, "score": round(float(s), 4), "reasons": why})
+    return {"doc_id": rec["doc_id"], "schema": schema, "fields": out, "faint": faint,
+            "instructions": bool(rows[0]["feats"]["injection_flag"])}
 
 
 def ask_patram(img, client, schema="gst", workers=6):
@@ -98,4 +114,8 @@ def ask_patram(img, client, schema="gst", workers=6):
 
 
 def read_document(img, client, gate, schema="gst", doc_id="document", workers=6):
-    return judge({"doc_id": doc_id, "schema": schema}, ask_patram(img, client, schema, workers), gate)
+    from .scan import faint_print, scan_file
+    flag = False
+    if gate.info.get("scan"):
+        flag = faint_print(img) if hasattr(img, "convert") else scan_file(img)
+    return judge({"doc_id": doc_id, "schema": schema}, ask_patram(img, client, schema, workers), gate, faint=flag)

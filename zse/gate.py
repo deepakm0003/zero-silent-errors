@@ -1,8 +1,7 @@
 """The trust gate: score each answer, then accept / send for review / abstain.
 
-Thresholds come from risk control on a held-out calibration split (Learn-then-Test, fixed-sequence
-testing with Clopper-Pearson bounds): with probability >= 1 - delta, the error rate among accepted
-answers on new data from the same distribution is at most alpha.
+Thresholds use a held-out calibration split and one-sided Clopper-Pearson bounds.
+Correlated fields and repeated scans make these nominal screening bounds.
 """
 import numpy as np
 from sklearn.calibration import CalibratedClassifierCV
@@ -46,26 +45,48 @@ class Scorer:
         return self.model.predict_proba(matrix(rows, self.cols))[:, 1]
 
 
-def choose_threshold(scores, correct, alpha=0.01, delta=0.1):
-    """Lowest threshold whose accepted set passes the risk test, testing from the strictest down and
-    stopping at the first failure (fixed sequence, so the guarantee holds across all tested thresholds)."""
+def threshold_report(scores, correct, alpha=0.01, delta=0.1):
+    """Record where the strict-to-loose search stopped, including tied scores."""
+    if not (0 < alpha < 1 and 0 < delta < 1):
+        raise ValueError("alpha and delta must be between zero and one")
     s, c = np.asarray(scores, float), np.asarray(correct, int)
-    best = np.inf
-    # A set smaller than n_min cannot pass even with zero errors; such thresholds are skipped (this uses
-    # only the scores, never the labels, so the fixed testing order is still decided before looking at errors).
-    n_min = int(np.ceil(np.log(delta) / np.log(1 - alpha)))
+    n_min = int(np.ceil(np.log(delta) / np.log1p(-alpha)))
+    report = {"eligible": len(s), "minimum": n_min, "selected": None, "first_failure": None}
     for t in np.unique(s)[::-1]:
         acc = s >= t
-        if acc.sum() < n_min:
+        n = int(acc.sum())
+        if n < n_min:
             continue
-        if error_ucb(int((1 - c[acc]).sum()), int(acc.sum()), delta) <= alpha:
-            best = t
+        errors = int((1 - c[acc]).sum())
+        point = {"threshold": float(t), "accepted": n, "errors": errors, "upper": error_ucb(errors, n, delta)}
+        if point["upper"] <= alpha:
+            report["selected"] = point
         else:
+            report["first_failure"] = point
             break
-    return best
+    return report
 
 
-def decide(row, score, tau):
+def choose_threshold(scores, correct, alpha=0.01, delta=0.1):
+    point = threshold_report(scores, correct, alpha, delta)["selected"]
+    return point["threshold"] if point else np.inf
+
+
+def gst_review_reason(row):
+    """Additional review checks for GST. Uses only information available at inference."""
+    if row["schema"] != "gst":
+        return None
+    field, f = row["field"], row["feats"]
+    if f["type_gstin"] and f["rules_failed"]:
+        return "GSTIN failed a format, check digit or tax consistency check"
+    if field == "invoice_number" and (not row["pred"] or not f["agree_b"] or not f["agree_crop"]):
+        return "invoice number needs confirmation from both the second reading and a crop"
+    if f["type_amount"] and not (f["agree_b"] or f["agree_crop"]):
+        return "neither the second reading nor a crop confirmed the amount"
+    return None
+
+
+def decide(row, score, tau, *, strict_gst=False):
     """Status for one field."""
     if row["unreadable"]:
         return ABSTAIN  # Patram (and a second reading) could not read it: ask for a better copy
@@ -73,4 +94,34 @@ def decide(row, score, tau):
         return REVIEW  # the page tries to instruct the system: a person looks at every field
     if row.get("conflict"):
         return REVIEW  # the amounts do not add up, even if each was read correctly
+    if "changed" in row["feats"]:
+        from .reconcile import hold_reason
+        if hold_reason(row):
+            return REVIEW
+    if strict_gst and gst_review_reason(row):
+        return REVIEW
     return ACCEPT if score >= tau else REVIEW
+
+
+class EvidenceScorer:
+    """Rank field correctness using only training features. Scores are not guarantees."""
+    def __init__(self, kind):
+        self.kind = kind
+
+    def fit(self, rows):
+        from sklearn.ensemble import ExtraTreesClassifier
+        from sklearn.linear_model import LogisticRegression
+        from sklearn.pipeline import make_pipeline
+        from sklearn.preprocessing import StandardScaler
+        self.cols = sorted(set().union(*(r["feats"] for r in rows)))
+        self.model = {
+            "trees": ExtraTreesClassifier(n_estimators=300, min_samples_leaf=3, random_state=0),
+            "linear": make_pipeline(StandardScaler(), LogisticRegression(C=.2, max_iter=1000)),
+            "boost": HistGradientBoostingClassifier(max_iter=100, max_leaf_nodes=8,
+                learning_rate=.06, l2_regularization=2., random_state=0),
+        }[self.kind]
+        self.model.fit(matrix(rows, self.cols), [r["correct"] for r in rows])
+        return self
+
+    def score(self, rows):
+        return self.model.predict_proba(matrix(rows, self.cols))[:, 1]

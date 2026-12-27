@@ -6,6 +6,9 @@ pillow>=10.1
 matplotlib>=3.8
 requests>=2.31
 pytest>=8
+pyarrow>=14
+huggingface_hub>=0.30
+threadpoolctl>=3
 
 # running Patram 1.5 yourself (GPU machine) -- versions from the model card
 # torch==2.10.0

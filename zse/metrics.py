@@ -8,14 +8,15 @@ def risk_coverage(scores, correct):
     s, c = np.asarray(scores, float), np.asarray(correct, int)
     order = np.argsort(-s, kind="stable")
     errs = np.cumsum(1 - c[order])
-    n = np.arange(1, len(s) + 1)
-    return n / len(s), errs / n
+    # A threshold must accept all or none of a tied group, regardless of file order.
+    n = np.flatnonzero(np.diff(s[order], append=-np.inf) != 0) + 1
+    return n / len(s), errs[n - 1] / n
 
 
 def aurc(scores, correct):
     """Area under the risk-coverage curve (lower is better)."""
-    _, risk = risk_coverage(scores, correct)
-    return float(risk.mean()) if len(risk) else float("nan")
+    cov, risk = risk_coverage(scores, correct)
+    return float(np.dot(np.diff(cov, prepend=0), risk)) if len(risk) else float("nan")
 
 
 def coverage_at_risk(scores, correct, max_risk):
