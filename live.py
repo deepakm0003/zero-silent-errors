@@ -57,8 +57,8 @@ def open_pages(raw):
         raise
     except Exception:
         raise Refused("This file could not be opened. Use a PNG, JPG or PDF.")
-    if min(im.size) < 300:
-        raise Refused("This image is too small to read. Use one at least 300 pixels wide and tall.")
+    if min(im.size) < 200:
+        raise Refused("This image is too small to read. Use one at least 200 pixels wide and tall.")
     return [im]
 
 
@@ -69,10 +69,10 @@ def same_model(path):
 
 class SavedClient:
     """Real Patram replies saved for the sample invoices. Lets the page run without a GPU; reads nothing new."""
+    first = prompts_for("gst")[PROMPT_IDS[0]]
 
     def __init__(self):
-        self.replies, self.now = {}, None
-        self.ids = {text: name for name, text in prompts_for("gst").items()}
+        self.replies, self.now, self.calls = {}, None, iter(())
         by_doc = {s: {} for s in SAMPLES}
         with ZipFile(HERE/"submission/Patram-Replay.zip") as z:
             for name in ("runs/gst_synth_0of2.jsonl", "runs/gst_synth_1of2.jsonl"):
@@ -87,12 +87,12 @@ class SavedClient:
         return hashlib.sha256(im.tobytes()).hexdigest()
 
     def chat(self, img, prompt, max_tokens=0, temperature=0.0):
-        name = self.ids.get(prompt)
-        if name == PROMPT_IDS[0]:
-            self.now = self.replies.get(self.key(img))
-        if name is None or self.now is None:
+        # The top and bottom crops share one prompt text, so replies are matched by call order.
+        if prompt == self.first:
+            self.now, self.calls = self.replies.get(self.key(img)), iter(PROMPT_IDS)
+        if self.now is None:
             raise Refused("No GPU is connected to this copy, so it can only read the sample invoices.")
-        return self.now[name]
+        return self.now[next(self.calls)]
 
 
 class Reader:
