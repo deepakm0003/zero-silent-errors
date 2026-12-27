@@ -2,13 +2,13 @@
 
 Patram Innovision Hackathon by BharatGen, **Track 3: Zero silent errors**.
 
-# 🎯 99.86% accuracy on accepted answers
+# 99.86% accuracy on accepted answers
 
 ## 1 wrong out of 739, on 183 real receipts the project had never used
 
 Accepted answers cover **57.7%** of all fields. The other 42.3% go to a person or are marked unreadable, instead of being guessed. All rules were frozen before this test.
 
-| Who decides what to accept? | Accepted | Coverage | ❌ Wrong | Accuracy on accepted |
+| Who decides what to accept? | Accepted | Coverage | Wrong | Accuracy on accepted |
 |---|---:|---:|---:|---:|
 | Accept everything Patram says | 1,281 | 100% | 162 | 87.35% |
 | Trust Patram's own "high" confidence | 743 | 58.0% | **132** | 82.23% |
