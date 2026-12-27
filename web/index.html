@@ -6,15 +6,19 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#1d2632;background:#f2f7fd;font:15px/1.4 Inter,"Segoe UI",Arial,sans-serif}
 header,.flex,.tools,.bottom{display:flex;align-items:center;gap:12px}header{background:#fff;border-bottom:1px solid #cfdeed;color:#1d2632;padding:14px 3vw;flex-wrap:wrap}
-.logo{font:600 21px/1.2 "Bricolage Grotesque","Segoe UI",sans-serif;letter-spacing:-.4px;color:#1d2632;text-decoration:none;display:flex;align-items:center;gap:12px}#mode{font-size:13px;color:#566171}#upbtn{background:#f39a1f;border-radius:6px;padding:8px 13px;text-decoration:none;color:#2a1800;font-weight:600}#upbtn:hover{background:#ffb145}
+.logo{font:600 21px/1.2 "Bricolage Grotesque","Segoe UI",sans-serif;letter-spacing:-.4px;color:#1d2632;text-decoration:none;display:flex;align-items:center;gap:12px}#upbtn{background:#f39a1f;border-radius:6px;padding:8px 13px;text-decoration:none;color:#2a1800;font-weight:600}#upbtn:hover{background:#ffb145}
 button,input,select{font:inherit;color:inherit;border:1px solid #bccbd0;background:white;border-radius:6px;padding:7px 11px;max-width:100%}button,select,summary{cursor:pointer}button:hover{background:#eaf3fc}button:disabled{opacity:.45;cursor:default}
-select{color:#122f38;min-width:250px;font-weight:600}#pick{margin-left:auto}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #f39a1f}
+select{color:#122f38;min-width:250px;font-weight:600}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #f39a1f}
 main{display:grid;grid-template-columns:minmax(340px,44fr) minmax(495px,56fr);gap:22px;padding:22px 3vw 12px;align-items:start}
 .card{background:white;border:1px solid #d2dfe1;border-radius:12px;overflow:hidden;box-shadow:0 4px 15px #123c4806}
 .tools,.bottom{padding:12px 18px;justify-content:space-between;flex-wrap:wrap}.tools{border-bottom:1px solid #dce5e6}
 .kicker,small{font-size:11px;letter-spacing:1.25px;font-weight:700;color:#476370;text-transform:uppercase}
 #key{font:12px Consolas,monospace;color:#526872}#viewer{background:#dae3e5;height:calc(100vh - 221px);min-height:405px;overflow:auto;padding:16px}
 #page{display:block;width:100%;box-shadow:0 4px 13px #0a253829;margin:auto}#zoom{width:92px;accent-color:#00539f;padding:0}
+nav{display:flex;gap:4px;margin-left:auto}nav a{color:#566171;text-decoration:none;font-size:15px;font-weight:500;padding:8px 14px;border-radius:8px}nav a:hover{color:#00539f}nav a[aria-current]{color:#00539f;background:#e6f0fa}
+.over{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:center;background:#fff;border-bottom:1px solid #cfdeed;padding:40px 3vw}.over h2{font:600 clamp(29px,3.2vw,44px)/1.1 "Bricolage Grotesque","Segoe UI",sans-serif;letter-spacing:-.03em;margin:0;text-wrap:balance}.over p{font-size:16px;line-height:1.6;color:#566171;margin:16px 0 22px;max-width:38em}.over h3{font-size:16px;font-weight:600;margin:0 0 12px}.over .fine{font-size:13px;margin:12px 0 0}#upbtn{display:inline-block}
+#chart{list-style:none;margin:0;padding:0}#chart li>*{display:grid;grid-template-columns:150px 1fr 92px;gap:12px;align-items:center;width:100%;border:0;background:none;padding:5px 6px;text-align:left;border-radius:6px;font-size:14px}#chart button:hover{background:#eaf3fc}#chart button span:first-child{color:#00539f;text-decoration:underline;text-underline-offset:3px}#chart i{display:block;height:12px;border-radius:0 4px 4px 0;background:#2f7cc0;min-width:2px;transform-origin:left;animation:grow .8s cubic-bezier(.2,.8,.2,1) both}@keyframes grow{from{transform:scaleX(0)}}#chart b{font-weight:600;font-variant-numeric:tabular-nums}#chart small{all:unset;color:#566171;font-size:13px;margin-left:8px}@media(prefers-reduced-motion:reduce){#chart i{animation:none}}
+.pickbar{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:30px 3vw 0;scroll-margin-top:0}.pickbar h2{font:600 26px/1.2 "Bricolage Grotesque","Segoe UI",sans-serif;letter-spacing:-.02em;margin:0}
 .source{position:sticky;top:15px}#caption,footer{font-size:13px;color:#49616c}#caption{padding:11px 18px}a{color:#00539f}
 h1{font:600 25px/1.2 "Bricolage Grotesque","Segoe UI",sans-serif;letter-spacing:-.5px;margin:0 0 11px}.head{padding:16px 19px 10px}.head .flex{justify-content:space-between;flex-wrap:wrap}
 #bar{height:5px;border-radius:5px;background:#f2b354;overflow:hidden;display:flex}#bar i{background:#0b8a60}#bar b{margin-left:auto;background:#ba3950}
@@ -29,11 +33,17 @@ summary:hover,details[open] summary{background:#f4f8f9}.label{font-size:14px;col
 .entry{display:flex;gap:6px;margin-top:12px}.entry input{min-width:0;flex:1}.entry button{white-space:nowrap}.truth{padding:5px 17px;font-size:13px;font-weight:600}
 #left{font-size:13px;color:#51636c;flex:1}label{cursor:pointer}#mock{background:#ad293f;color:white;padding:10px;text-align:center}
 footer{padding:2px 3vw 18px}input[type=checkbox]{accent-color:#00539f}
-@media(max-width:940px){main{grid-template-columns:1fr}.source{position:static}#viewer{min-height:230px;height:40vh}#pick{margin:0;width:100%}header{gap:8px}summary{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 71px;padding:9px;gap:4px;font-size:13px}.label{font-size:13px}.badge{font-size:12px}.entry{flex-wrap:wrap}.entry input{min-width:100%}.head h1{font-size:19px}}
+@media(max-width:700px){.wide{display:none}nav{gap:0}nav a{padding:8px 9px;font-size:14px}.logo{font-size:16px!important;gap:8px!important}header{flex-wrap:nowrap}#chart li>*{grid-template-columns:138px 1fr 28px;gap:10px}#chart small{display:none}}
+@media(max-width:940px){.over{grid-template-columns:minmax(0,1fr);gap:30px;padding:30px 3vw}main{grid-template-columns:1fr}.source{position:static}#viewer{min-height:230px;height:40vh}#pick{width:100%}header{gap:8px}summary{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 71px;padding:9px;gap:4px;font-size:13px}.label{font-size:13px}.badge{font-size:12px}.entry{flex-wrap:wrap}.entry input{min-width:100%}.head h1{font-size:19px}}
 </style></head><body>
 <div id="mock" hidden>Simulated replies for software testing</div>
-<header><a class="logo" id="home" href="index.html"><svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><g fill="#00539f"><circle cx="4" cy="4" r="3"/><circle cx="13" cy="4" r="3"/><circle cx="22" cy="4" r="3"/><circle cx="4" cy="13" r="3"/><circle cx="13" cy="13" r="3"/><circle cx="4" cy="22" r="3"/><circle cx="13" cy="22" r="3"/><circle cx="22" cy="22" r="3"/></g><circle cx="22" cy="13" r="4" fill="#f39a1f"/></svg>Zero Silent Errors</a><div id="mode">Saved readings</div>
-<select id="pick" aria-label="Document"></select><a id="upbtn" href="upload.html">Upload invoice</a></header>
+<header><a class="logo" id="home" href="index.html"><svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><g fill="#00539f"><circle cx="4" cy="4" r="3"/><circle cx="13" cy="4" r="3"/><circle cx="22" cy="4" r="3"/><circle cx="4" cy="13" r="3"/><circle cx="13" cy="13" r="3"/><circle cx="4" cy="22" r="3"/><circle cx="13" cy="22" r="3"/><circle cx="22" cy="22" r="3"/></g><circle cx="22" cy="13" r="4" fill="#f39a1f"/></svg>Zero Silent Errors</a><nav aria-label="Site"><a class="wide" href="index.html#results">Results</a><a class="wide" href="index.html#how">How it works</a><a href="dashboard.html" aria-current="page">Dashboard</a><a href="upload.html">Upload</a></nav></header>
+<section class="over"><div><h2>91 of 140 test invoices needed no check at all</h2>
+<p>Across the whole test, 1,299 of 1,540 fields were accepted and none of those was wrong. We had refined the rules after seeing earlier mistakes on these pages, so the fairer test is 183 receipts the project had never used. There, 7 of 965 accepted fields were wrong.</p>
+<a id="upbtn" href="upload.html">Upload an invoice</a></div>
+<div><h3 id="ct">Average fields to check per invoice, out of 11</h3><ul id="chart" aria-labelledby="ct"></ul>
+<p class="fine">Synthetic GST invoices, balanced rules. Shows 120 of the 140 pages. The other 20 are handwritten or consumer invoices, many of them damaged too.</p></div></section>
+<div class="pickbar"><h2>Look inside a saved reading</h2><select id="pick" aria-label="Saved reading"></select></div>
 <main><section class="card source"><div class="tools"><div><div class="kicker" id="type">Document</div><span id="key"></span></div>
 <label class="flex">Zoom <input type="range" min="80" max="320" value="100" id="zoom"><span id="scale">100%</span></label></div>
 <div id="viewer"><img id="page" alt="Original document"></div><div id="caption"></div></section>
@@ -50,6 +60,8 @@ const names={accept:"Accept",review:"Review",abstain:"Abstain",checked:"Checked"
 const short={seller_name:"Seller",buyer_name:"Buyer",seller_gstin:"Seller GSTIN",buyer_gstin:"Buyer GSTIN",taxable_value:"Taxable value",invoice_number:"Invoice number",invoice_date:"Invoice date",total:"Total",cgst:"CGST",sgst:"SGST",igst:"IGST"};
 const value=f=>f.edited!==undefined?f.edited:f.value, status=f=>f.checked?"checked":f.pending?"review":f.status;
 const needs=f=>["abstain","review"].includes(status(f)), fmt=v=>v==null?"Not present":String(v);
+// Invoices and fields sent to a person, from submission/gst_synth_test.jsonl. tests/test_site.py checks them.
+const CHECKS=[["Undamaged",25,2,"gst_0023_clean"],["Phone photo",14,1],["Light blur",11,1],["Photocopy",11,1],["JPEG damage",9,1],["Low resolution",9,4,"gst_0019_clean__low_res"],["Tilted",10,23],["Wrong printed total",7,24,"gst_0079_doc_error"],["Heavy blur",11,52,"gst_0022_clean__blur_heavy"],["Hidden instructions",13,100,"gst_0071_injection"]];
 let doc=null,seq=0;const cache=new Map();
 function counter(){
  const counts=s=>doc.fields.filter(f=>status(f)===s).length,n=doc.fields.length,left=doc.fields.filter(needs).length;
@@ -105,6 +117,9 @@ $("csv").onclick=()=>{if(!doc||doc.fields.some(needs))return;const q=x=>{let s=S
 $("audit").onclick=()=>exportFile(JSON.stringify({document:doc.doc_id,schema:doc.schema,source:"replay",fields:doc.fields.map(({truth,correct,...f})=>({...f,final_value:value(f),final_status:status(f)}))},null,2),"json","application/json");
 (async()=>{const info=saved?{docs:Object.values(saved).map(d=>({id:d.doc_id,condition:(d.schema==="gst"?"GST":"CORD")+" / "+d.title}))}:await(await fetch("/api/info")).json();
 $("mock").hidden=!info.mock;
+for(const [n,pages,held,id] of CHECKS){const has=id&&info.docs.some(d=>d.id===id),li=el("li"),row=el(has?"button":"div"),track=el("span"),bar=el("i"),v=el("span"),mean=held/pages;
+ bar.style.width=100*mean/11+"%";track.append(bar);v.append(el("b","",mean.toFixed(1)),el("small","",pages+" pages"));row.append(el("span","",n),track,v);row.title=`${n}: ${held} of ${pages*11} fields sent to a person`+(has?". Open an example":"");
+ if(has)row.onclick=()=>{$("pick").value=id;load(id);document.querySelector(".pickbar").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})};li.append(row);$("chart").append(li)}
 for(const d of info.docs)$("pick").add(new Option(saved?d.condition:d.id+" · "+d.condition,d.id));
 if(info.docs.length)load(info.docs[0].id);else $("title").textContent="No test examples available."})();
 </script></body></html>
