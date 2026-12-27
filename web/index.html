@@ -6,7 +6,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#1d2632;background:#f2f7fd;font:15px/1.4 Inter,"Segoe UI",Arial,sans-serif}
 header,.flex,.tools,.bottom{display:flex;align-items:center;gap:12px}header{background:#fff;border-bottom:1px solid #cfdeed;color:#1d2632;padding:14px 3vw;flex-wrap:wrap}
-.logo{font:600 21px/1.2 "Bricolage Grotesque","Segoe UI",sans-serif;letter-spacing:-.4px;color:#1d2632;text-decoration:none;display:flex;align-items:center;gap:12px}#mode{font-size:13px;color:#566171}#upbtn{background:#f39a1f;border-color:#f39a1f;color:#2a1800;font-weight:600}#upbtn:hover{background:#ffb145}body.drag:after{content:"Drop the invoice to read it";position:fixed;inset:14px;border:3px dashed #f39a1f;border-radius:16px;background:#ffffffe8;display:grid;place-items:center;font:600 30px "Bricolage Grotesque",sans-serif;color:#00539f;z-index:9}
+.logo{font:600 21px/1.2 "Bricolage Grotesque","Segoe UI",sans-serif;letter-spacing:-.4px;color:#1d2632;text-decoration:none;display:flex;align-items:center;gap:12px}#mode{font-size:13px;color:#566171}#upbtn{background:#f39a1f;border-radius:6px;padding:8px 13px;text-decoration:none;color:#2a1800;font-weight:600}#upbtn:hover{background:#ffb145}
 button,input,select{font:inherit;color:inherit;border:1px solid #bccbd0;background:white;border-radius:6px;padding:7px 11px;max-width:100%}button,select,summary{cursor:pointer}button:hover{background:#eaf3fc}button:disabled{opacity:.45;cursor:default}
 select{color:#122f38;min-width:250px;font-weight:600}#pick{margin-left:auto}button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #f39a1f}
 main{display:grid;grid-template-columns:minmax(340px,44fr) minmax(495px,56fr);gap:22px;padding:22px 3vw 12px;align-items:start}
@@ -33,7 +33,7 @@ footer{padding:2px 3vw 18px}input[type=checkbox]{accent-color:#00539f}
 </style></head><body>
 <div id="mock" hidden>Simulated replies for software testing</div>
 <header><a class="logo" id="home" href="index.html"><svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><g fill="#00539f"><circle cx="4" cy="4" r="3"/><circle cx="13" cy="4" r="3"/><circle cx="22" cy="4" r="3"/><circle cx="4" cy="13" r="3"/><circle cx="13" cy="13" r="3"/><circle cx="4" cy="22" r="3"/><circle cx="13" cy="22" r="3"/><circle cx="22" cy="22" r="3"/></g><circle cx="22" cy="13" r="4" fill="#f39a1f"/></svg>Zero Silent Errors</a><div id="mode">Saved readings</div>
-<select id="pick" aria-label="Document"></select><button id="upbtn">Upload invoice</button><input type="file" id="file" accept="image/png,image/jpeg" hidden></header>
+<select id="pick" aria-label="Document"></select><a id="upbtn" href="upload.html">Upload invoice</a></header>
 <main><section class="card source"><div class="tools"><div><div class="kicker" id="type">Document</div><span id="key"></span></div>
 <label class="flex">Zoom <input type="range" min="80" max="320" value="100" id="zoom"><span id="scale">100%</span></label></div>
 <div id="viewer"><img id="page" alt="Original document"></div><div id="caption"></div></section>
@@ -50,7 +50,7 @@ const names={accept:"Accept",review:"Review",abstain:"Abstain",checked:"Checked"
 const short={seller_name:"Seller",buyer_name:"Buyer",seller_gstin:"Seller GSTIN",buyer_gstin:"Buyer GSTIN",taxable_value:"Taxable value",invoice_number:"Invoice number",invoice_date:"Invoice date",total:"Total",cgst:"CGST",sgst:"SGST",igst:"IGST"};
 const value=f=>f.edited!==undefined?f.edited:f.value, status=f=>f.checked?"checked":f.pending?"review":f.status;
 const needs=f=>["abstain","review"].includes(status(f)), fmt=v=>v==null?"Not present":String(v);
-let doc=null,seq=0,url=null;const cache=new Map();
+let doc=null,seq=0;const cache=new Map();
 function counter(){
  const counts=s=>doc.fields.filter(f=>status(f)===s).length,n=doc.fields.length,left=doc.fields.filter(needs).length;
  $("count").textContent=["accept","review","abstain","checked"].filter(s=>s!=="checked"||counts(s)).map(s=>counts(s)+" "+names[s].toLowerCase()).join("   ·   ");
@@ -84,36 +84,27 @@ function draw(open){
  i.onkeydown=e=>{if(e.key==="Enter")b.click()};box.append(i,b,abs);body.append(box);d.append(body);$("list").append(d);
  }
 }
-function reset(){doc=null;$("csv").disabled=$("audit").disabled=true;$("list").replaceChildren();$("title").textContent="Loading document…";$("truth").checked=$("only").checked=false;$("notice").hidden=true;$("count").textContent=$("left").textContent=$("key").textContent=$("caption").textContent="";$("zoom").value=100;$("zoom").oninput();$("viewer").scrollTo(0,0);if(url)URL.revokeObjectURL(url);url=null}
+function reset(){doc=null;$("csv").disabled=$("audit").disabled=true;$("list").replaceChildren();$("title").textContent="Loading document…";$("truth").checked=$("only").checked=false;$("notice").hidden=true;$("count").textContent=$("left").textContent=$("key").textContent=$("caption").textContent="";$("zoom").value=100;$("zoom").oninput();$("viewer").scrollTo(0,0);}
 function show(d){
  doc=d;$("test").hidden=!("truth" in doc.fields[0]);$("audit").disabled=false;
- $("title").textContent=d.title||"Field decisions";$("key").textContent=d.doc_id;$("type").textContent=d.schema==="cord"?"CORD v2 · Receipt":d.doc_id==="upload"?"Uploaded invoice":"Synthetic GST invoice";
+ $("title").textContent=d.title||"Field decisions";$("key").textContent=d.doc_id;$("type").textContent=d.schema==="cord"?"CORD v2 · Receipt":"Synthetic GST invoice";
  $("caption").textContent=d.schema==="cord"?"NAVER CLOVA · CORD v2 · CC BY 4.0":"Check the printed invoice before confirming a correction.";
  if(d.faint||d.instructions){$("notice").hidden=false;$("notice").textContent=d.instructions?"Instructions detected on the page. Review the entire document.":"Faint printing detected. Check for hidden instructions before approving."}
  const first=d.fields.find(f=>f.recovered)||d.fields.find(needs);draw(first?.field)
 }
 async function load(id){
- const s=++seq;reset();$("file").value="";$("mode").textContent="Saved readings";$("page").src=saved?saved[id].src:"/image?id="+encodeURIComponent(id);
+ const s=++seq;reset();$("page").src=saved?saved[id].src:"/image?id="+encodeURIComponent(id);
  try{const d=cache.get(id)||saved?.[id]||await(await fetch("/api/doc?id="+encodeURIComponent(id))).json();if(s!==seq)return;cache.set(id,d);show(d)}
  catch(e){$("title").textContent="Unable to load this document."}
 }
 $("zoom").oninput=()=>{$("page").style.width=$("scale").textContent=$("zoom").value+"%"};
 $("pick").onchange=e=>load(e.target.value);$("truth").onchange=$("only").onchange=()=>draw();
-let live=false;
-function offline(){$("notice").hidden=false;$("notice").textContent="Live reading needs a running Patram GPU server, and none is connected here. The saved examples above are real Patram readings you can explore.";$("notice").scrollIntoView({block:"center"})}
-$("upbtn").onclick=()=>live?$("file").click():offline();
-addEventListener("dragover",e=>{e.preventDefault();document.body.classList.add("drag")});addEventListener("dragleave",e=>{if(!e.relatedTarget)document.body.classList.remove("drag")});
-addEventListener("drop",e=>{e.preventDefault();document.body.classList.remove("drag");live?read(e.dataTransfer.files[0]):offline()});
-$("file").onchange=e=>read(e.target.files[0]);
-async function read(f){if(!f)return;const s=++seq;reset();$("pick").selectedIndex=-1;$("mode").textContent="Live upload";url=URL.createObjectURL(f);$("page").src=url;const t0=Date.now(),tick=setInterval(()=>{if(s!==seq)return clearInterval(tick);$("title").textContent="Patram is reading the page… "+Math.round((Date.now()-t0)/1000)+" s"},500);
- try{if(!/^image\/(png|jpeg)$/.test(f.type))throw Error("Use a PNG or JPG image.");if(f.size>20*1024*1024)throw Error("The image must be under 20 MB.");
- const d=await(await fetch("/api/read",{method:"POST",body:f})).json();if(s!==seq)return;if(d.error)throw Error(d.error);clearInterval(tick);show(d)}catch(e){clearInterval(tick);if(s===seq)$("title").textContent=e.message}}
 function exportFile(text,ext,type){const a=el("a"),u=URL.createObjectURL(new Blob([text],{type}));a.href=u;a.download=doc.doc_id+"."+ext;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)}
 $("csv").onclick=()=>{if(!doc||doc.fields.some(needs))return;const q=x=>{let s=String(x??"");if(/^\s*[=+@-]/.test(s)&&isNaN(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'};
  exportFile(["field,value,checked_by,original_status"].concat(doc.fields.map(f=>[f.field,value(f),f.checked?"person":"system",f.status].map(q).join(","))).join("\r\n"),"csv","text/csv")};
-$("audit").onclick=()=>exportFile(JSON.stringify({document:doc.doc_id,schema:doc.schema,source:saved||doc.doc_id!=="upload"?"replay":"live",fields:doc.fields.map(({truth,correct,...f})=>({...f,final_value:value(f),final_status:status(f)}))},null,2),"json","application/json");
+$("audit").onclick=()=>exportFile(JSON.stringify({document:doc.doc_id,schema:doc.schema,source:"replay",fields:doc.fields.map(({truth,correct,...f})=>({...f,final_value:value(f),final_status:status(f)}))},null,2),"json","application/json");
 (async()=>{const info=saved?{docs:Object.values(saved).map(d=>({id:d.doc_id,condition:(d.schema==="gst"?"GST":"CORD")+" / "+d.title}))}:await(await fetch("/api/info")).json();
-$("mock").hidden=!info.mock;live=!!info.live;
+$("mock").hidden=!info.mock;
 for(const d of info.docs)$("pick").add(new Option(saved?d.condition:d.id+" · "+d.condition,d.id));
-if(info.docs.length){await load(info.docs[0].id);if(location.hash==="#upload")live?$("upbtn").focus():offline()}else $("title").textContent="No test examples available."})();
+if(info.docs.length)load(info.docs[0].id);else $("title").textContent="No test examples available."})();
 </script></body></html>
