@@ -1,14 +1,16 @@
-"""Demo: every field of an invoice with its status, and a person clears only what needs clearing.
+"""The website: landing page, replay dashboard, and the upload page that reads new documents.
 
-Replay cached Patram replies (no GPU):
+Look around without a GPU. The upload page reads three sample invoices from saved Patram replies:
+    python -m scripts.reproduce --save models/frozen
+    python app.py --saved
+Read any upload on a GPU, with the 4-bit setup behind the published results:
+    python app.py --model ./Patram1.5-7B
+Replay cached replies in the dashboard:
     python app.py --runs runs/gst_synth.jsonl --gate models/gate_gst.joblib
-Also read new uploads, with BharatGen's vLLM server running:
-    python app.py --runs runs/gst_synth.jsonl --gate models/gate_gst.joblib --live http://localhost:8000
 
-Only held-out test invoices are shown, never ones the gate was fitted on. Uses the standard library only.
+The dashboard shows only held-out test invoices, never ones the gate was fitted on.
 """
 import argparse
-import io
 import json
 import mimetypes
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -16,19 +18,23 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from evaluate import split_of
+from live import SAMPLES, Refused, reader_for
+from scripts.build_site import dashboard
 from zse.features import complete, load_cache
 from zse.parsing import is_correct
-from zse.pipeline import Gate, judge, read_document
+from zse.pipeline import Gate, judge
 from zse.scan import scan_file
 
 HERE = Path(__file__).resolve().parent
 MAX_UPLOAD = 20 * 1024 * 1024
 # The only files served by path. Requests are looked up here and never turned into paths.
 PAGES = {"/": HERE/"web/landing.html", "/index.html": HERE/"web/landing.html", "/dashboard.html": HERE/"web/index.html",
+         "/upload.html": HERE/"web/upload.html",
+         **{f"/samples/{s}.png": HERE/f"data/gst_synth/images/{s}.png" for s in SAMPLES},
          "/assets/invoice.webp": HERE/"web/assets/invoice.webp",
          "/files/Patram-Track-3.pdf": HERE/"submission/Patram-Track-3.pdf",
          "/files/Patram-Walkthrough.mp4": HERE/"submission/Patram-Walkthrough.mp4"}
-TYPES = {".html": "text/html; charset=utf-8", ".webp": "image/webp", ".pdf": "application/pdf", ".mp4": "video/mp4"}
+TYPES = {".html": "text/html; charset=utf-8", ".png": "image/png", ".webp": "image/webp", ".pdf": "application/pdf", ".mp4": "video/mp4"}
 
 
 def condition(rec):
@@ -37,8 +43,8 @@ def condition(rec):
 
 
 class Demo:
-    def __init__(self, data, runs, gate, live=""):
-        self.data, self.gate, self.live = Path(data), Gate.load(gate), live
+    def __init__(self, data, runs, gate):
+        self.data, self.gate = Path(data), Gate.load(gate)
         cache = load_cache(runs)
         self.replies = {d: r for d, r in cache.items() if complete(r)}
         self.mock = bool(self.gate.info.get("mock")) or any(
@@ -49,7 +55,7 @@ class Demo:
                      and (r.get("split") or split_of(r.get("base_id", r["doc_id"]), seed)) == "test"}
 
     def info(self):
-        return {"mock": self.mock, "live": bool(self.live), "alpha": self.gate.info.get("alpha"),
+        return {"mock": self.mock, "alpha": self.gate.info.get("alpha"),
                 "docs": [{"id": d, "condition": condition(r)} for d, r in self.recs.items()]}
 
     def doc(self, doc_id):
@@ -61,48 +67,57 @@ class Demo:
             f["correct"] = is_correct(f["field"], f["value"], f["truth"])
         return out | {"condition": condition(rec)}
 
-    def read(self, raw):
-        from PIL import Image
-        from zse.client import VLLMClient
-        return read_document(Image.open(io.BytesIO(raw)), VLLMClient(self.live), self.gate,
-                             self.gate.info.get("schema", "gst"), "upload") | {"condition": "uploaded"}
-
-
-def handler(demo):
+def handler(demo, reader):
     class H(BaseHTTPRequestHandler):
+        timeout = 60
+
         def send(self, body, ctype="application/json", code=200):
             body = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False, default=str).encode()
             self.send_response(code)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(body)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "no-store" if self.path.startswith("/api/") else "no-cache")
             self.end_headers()
             self.wfile.write(body)
 
+        def missing(self):
+            self.send({"error": "not found"}, code=404)
+
         def do_GET(self):
             u = urlparse(self.path)
-            doc_id = parse_qs(u.query).get("id", [""])[0]
+            q = {k: v[0] for k, v in parse_qs(u.query).items()}
+            key = q.get("id", "")
+            if u.path == "/dashboard.html" and not demo:
+                return self.send(dashboard().encode(), TYPES[".html"])
             if u.path in PAGES:
                 return self.send(PAGES[u.path].read_bytes(), TYPES[PAGES[u.path].suffix])
             if u.path == "/api/info":
-                return self.send(demo.info())
-            if u.path in ("/api/doc", "/image") and doc_id in demo.recs:  # ids are looked up, never used as paths
+                return self.send((demo.info() if demo else {}) | {"reader": reader and reader.info()})
+            if u.path == "/api/job" and reader and (job := reader.view(key)):
+                return self.send(job)
+            if u.path == "/api/page" and reader and q.get("n", "").isdecimal() and (im := reader.page(key, int(q["n"]))):
+                return self.send(im, "image/jpeg")
+            if u.path in ("/api/doc", "/image") and demo and key in demo.recs:  # ids are looked up, never used as paths
                 if u.path == "/api/doc":
-                    return self.send(demo.doc(doc_id))
-                p = demo.data / demo.recs[doc_id]["image"]
+                    return self.send(demo.doc(key))
+                p = demo.data / demo.recs[key]["image"]
                 return self.send(p.read_bytes(), mimetypes.guess_type(p.name)[0] or "image/png")
-            self.send({"error": "not found"}, code=404)
+            self.missing()
 
         def do_POST(self):
-            if self.path != "/api/read" or not demo.live:
-                return self.send({"error": "no Patram server connected"}, code=404)
-            n = int(self.headers.get("Content-Length") or 0)
-            if not 0 < n <= MAX_UPLOAD:
-                return self.send({"error": "image must be under 20 MB"}, code=413)
+            u = urlparse(self.path)
+            if u.path != "/api/jobs" or not reader:
+                return self.missing()
+            size = self.headers.get("Content-Length") or ""
+            if not size.isdecimal() or not 0 < int(size) <= MAX_UPLOAD:
+                self.close_connection = True
+                return self.send({"error": "The file must be under 20 MB."}, code=413)
+            q = {k: v[0] for k, v in parse_qs(u.query).items()}
             try:
-                self.send(demo.read(self.rfile.read(n)))
-            except Exception as e:
-                self.send({"error": f"could not read this file: {type(e).__name__}"}, code=500)
-                print("upload failed:", e)
+                self.send(reader.submit(self.rfile.read(int(size)), q.get("schema", ""), q.get("name", "document")))
+            except Refused as e:
+                self.send({"error": str(e)}, code=400)
 
         def log_message(self, *args):
             pass
@@ -112,16 +127,22 @@ def handler(demo):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data/gst_synth")
-    ap.add_argument("--runs", nargs="+", default=["runs/gst_synth.jsonl"])
-    ap.add_argument("--gate", default="models/gate_gst.joblib")
-    ap.add_argument("--live", default="", help="URL of a running Patram vLLM server, to read uploads")
+    ap.add_argument("--runs", nargs="+", help="cached replies for the dashboard; without them it shows the nine saved examples")
+    ap.add_argument("--gate", default="models/gate_gst.joblib", help="gate for --runs")
+    ap.add_argument("--gates", default="models/frozen", help="folder with the frozen gates that decide uploads")
+    source = ap.add_mutually_exclusive_group()
+    source.add_argument("--model", default="", help="Patram folder: read uploads on this machine's GPU")
+    source.add_argument("--live", default="", help="URL of a running Patram vLLM server, to read uploads")
+    source.add_argument("--saved", action="store_true", help="no GPU: read only the sample invoices, from saved replies")
+    ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8501)
     a = ap.parse_args()
-    demo = Demo(a.data, a.runs, a.gate, a.live)
-    if demo.mock:
+    demo = Demo(a.data, a.runs, a.gate) if a.runs else None
+    if demo and demo.mock:
         print("WARNING: mock replies. The page shows a banner; do not record this as a result.")
-    print(f"{len(demo.recs)} held-out documents. Open http://localhost:{a.port}", flush=True)
-    ThreadingHTTPServer(("127.0.0.1", a.port), handler(demo)).serve_forever()
+    reader = reader_for(a.gates, a.live, a.model, a.saved)
+    print(f"Open http://localhost:{a.port}", flush=True)
+    ThreadingHTTPServer((a.host, a.port), handler(demo, reader)).serve_forever()
 
 
 if __name__ == "__main__":
