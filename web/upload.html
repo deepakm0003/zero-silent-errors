@@ -12,7 +12,7 @@ h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.03em;line-h
 button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--saffron);outline-offset:2px;border-radius:8px}
 .wrap{width:min(1180px,100% - 40px);margin-inline:auto}
 header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}.bar{display:flex;align-items:center;height:68px;gap:20px}
-.name{display:flex;align-items:center;gap:12px;font:600 20px/1.2 var(--display);letter-spacing:-.02em;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}.bar>a:last-child{font-size:15px;font-weight:500;text-decoration:none}.bar>a:last-child:hover{text-decoration:underline}
+.name{display:flex;align-items:center;gap:12px;font:600 20px/1.2 var(--display);letter-spacing:-.02em;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}.bar nav{display:flex;gap:4px}.bar nav a{color:var(--mute);text-decoration:none;font-size:15px;font-weight:500;padding:8px 14px;border-radius:8px}.bar nav a:hover{color:var(--blue)}.bar nav a[aria-current]{color:var(--blue);background:#e6f0fa}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;font-weight:600;font-size:15px;border:1px solid var(--blue);background:#fff;color:var(--blue);white-space:nowrap;transition:background .2s}.btn:hover{background:#e6f0fa}.btn.fill{background:var(--blue);color:#fff}.btn.fill:hover{background:var(--deep)}.btn:disabled{opacity:.45;cursor:default}
 
 #start{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:56px;align-items:center;padding:56px 0 48px}h1{font-size:clamp(40px,5vw,62px)}
@@ -33,24 +33,25 @@ header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid v
 .picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.picks button{text-align:left;background:#fff;border:1px solid #9dbad6;border-radius:10px;padding:8px 14px;max-width:100%}.picks button:hover{border-color:var(--blue);background:#e6f0fa}.picks b{display:block;font:500 15px/1.4 var(--mono);overflow-wrap:anywhere}.picks small{color:var(--mute);font-size:13px}
 .type{display:flex;gap:8px;margin-top:10px}.type input{flex:1;min-width:0;min-height:44px;border:1px solid #9dbad6;border-radius:10px;padding:0 14px}
 .warn{color:var(--warn);font-size:14px;margin-top:8px}.rows{margin-top:30px}.rows h3{font-size:20px;letter-spacing:-.02em;margin-bottom:6px}.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) auto auto;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.row>:first-child{color:var(--mute);font-size:15px}.row b{font-weight:600;overflow-wrap:anywhere}.row b.none{font-weight:400;color:var(--mute)}.row button{border:0;background:none;color:var(--blue);font-size:14px;padding:6px 2px;text-decoration:underline;text-underline-offset:3px}
-#save{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--deep);color:#fff}#save .wrap{display:flex;align-items:center;gap:12px;min-height:76px;padding:12px 0;flex-wrap:wrap}#save p{margin-right:auto;font-size:15px;color:#dbe8f5}#save strong{color:#fff}#save .btn{border-color:#fff;background:transparent;color:#fff}#save .btn:hover{background:#ffffff1f}#save .btn.main{background:var(--saffron);border-color:var(--saffron);color:#2a1800}#save .btn.main:hover{background:#ffb145}
+#save{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--deep);color:#fff}#save .wrap{display:flex;align-items:center;gap:12px;min-height:76px;padding:12px 0;flex-wrap:wrap}#save p{margin-right:auto;font-size:15px;color:#dbe8f5}#save strong{color:#fff}#get{font-weight:600;font-size:15px;margin-left:12px}#save .btn{border-color:#fff;background:transparent;color:#fff}#save .btn:hover{background:#ffffff1f}#save .btn.main{background:var(--saffron);border-color:var(--saffron);color:#2a1800}#save .btn.main:hover{background:#ffb145}
 @media(max-width:900px){#start{grid-template-columns:1fr;gap:32px;padding-top:36px}.drop{min-height:230px}#view{grid-template-columns:minmax(0,1fr);gap:26px}.sheet{position:static}.sheet>div{max-height:320px;min-height:200px}body{padding-bottom:170px}}
-@media(max-width:520px){.name{font-size:17px}.shots{grid-template-columns:1fr}.shots button{display:grid;grid-template-columns:110px 1fr;align-items:center}.shots i{height:76px;border:0;border-right:1px solid var(--line)}.row{grid-template-columns:1fr auto;gap:2px 12px}.row b{grid-area:2/1}.row .tag{grid-area:1/2}.row button{grid-area:2/2}#save p{flex-basis:100%}#save .btn{flex:1;padding:0 10px}}
+@media(max-width:700px){.wide{display:none}}
+@media(max-width:520px){.name{font-size:16px;gap:8px}.bar{gap:8px}.bar nav{gap:0}.bar nav a{padding:8px 9px;font-size:14px}.shots{grid-template-columns:1fr}.shots button{display:grid;grid-template-columns:110px 1fr;align-items:center}.shots i{height:76px;border:0;border-right:1px solid var(--line)}.row{grid-template-columns:1fr auto;gap:2px 12px}.row b{grid-area:2/1}.row .tag{grid-area:1/2}.row button{grid-area:2/2}#save p{flex-basis:100%}#get{display:none}#save .btn{flex:1;padding:0 8px}}
 @media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
 </style></head><body>
-<header><div class="wrap bar"><a class="name" href="index.html"><svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><g fill="#00539f"><circle cx="4" cy="4" r="3"/><circle cx="13" cy="4" r="3"/><circle cx="22" cy="4" r="3"/><circle cx="4" cy="13" r="3"/><circle cx="13" cy="13" r="3"/><circle cx="4" cy="22" r="3"/><circle cx="13" cy="22" r="3"/><circle cx="22" cy="22" r="3"/></g><circle cx="22" cy="13" r="4" fill="#f39a1f"/></svg>Zero Silent Errors</a><a href="dashboard.html">Saved examples</a></div></header>
+<header><div class="wrap bar"><a class="name" href="index.html"><svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><g fill="#00539f"><circle cx="4" cy="4" r="3"/><circle cx="13" cy="4" r="3"/><circle cx="22" cy="4" r="3"/><circle cx="4" cy="13" r="3"/><circle cx="13" cy="13" r="3"/><circle cx="4" cy="22" r="3"/><circle cx="13" cy="22" r="3"/><circle cx="22" cy="22" r="3"/></g><circle cx="22" cy="13" r="4" fill="#f39a1f"/></svg>Zero Silent Errors</a><nav aria-label="Site"><a class="wide" href="index.html#results">Results</a><a class="wide" href="index.html#how">How it works</a><a href="dashboard.html">Dashboard</a><a href="upload.html" aria-current="page">Upload</a></nav></div></header>
 <main class="wrap">
 <div id="intro"><div id="start"><div><h1>Upload an invoice</h1><p class="lead">Patram reads the page six times. You check only the fields it isn’t sure about, then download everything.</p>
 <fieldset><legend>What are you uploading?</legend><div class="kinds"><label><input type="radio" name="kind" value="gst" checked><span>GST invoice</span></label><label><input type="radio" name="kind" value="cord"><span>Shop receipt</span></label></div></fieldset>
 <p class="note" id="state" hidden></p></div>
-<button class="drop" id="drop"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 31V9M15 17l9-9 9 9M8 31v7a3 3 0 0 0 3 3h26a3 3 0 0 0 3-3v-7"/></svg><b>Drop files here, or choose them</b><span>PNG, JPG or PDF, up to 20 MB each. Use only synthetic, public or permitted documents.</span></button></div>
+<button class="drop" id="drop"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 31V9M15 17l9-9 9 9M8 31v7a3 3 0 0 0 3 3h26a3 3 0 0 0 3-3v-7"/></svg><b>Drop files here, or choose them</b><span>Any photo, scan or PDF, up to 20 MB each. Use only synthetic, public or permitted documents.</span></button></div>
 <section id="samples"><h2>Or try a sample invoice</h2><div class="shots"><button data-s="gst_0023_clean"><i></i><span>Clear scan</span></button><button data-s="gst_0022_clean__blur_heavy"><i></i><span>Heavy blur</span></button><button data-s="gst_0079_doc_error"><i></i><span>Wrong printed total</span></button></div></section></div>
-<input type="file" id="pick" accept="image/png,image/jpeg,application/pdf" multiple hidden>
+<input type="file" id="pick" accept="image/*,.heic,.heif,.tif,.tiff,.pdf" multiple hidden>
 <p class="note bad" id="oops" role="alert" hidden></p>
 <div id="files" hidden></div>
 <div id="view" hidden><div class="sheet"><div><img id="page" alt="Uploaded page"><div class="beam" id="beam"></div></div><p id="cap">Select the page to zoom.</p></div><div id="side"></div></div>
 </main>
-<div id="save" hidden><div class="wrap"><p id="sum" aria-live="polite"></p><button class="btn" id="more">Add files</button><button class="btn" id="json">Download JSON</button><button class="btn main" id="csv">Download CSV</button></div></div>
+<div id="save" hidden><div class="wrap"><p id="sum" aria-live="polite"></p><button class="btn" id="more">Add files</button><span id="get">Download</span><button class="btn" id="json">JSON</button><button class="btn" id="csv">CSV</button><button class="btn main" id="pdf">PDF</button></div></div>
 <script>
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const LABEL={seller_name:"Seller",buyer_name:"Buyer",seller_gstin:"Seller GSTIN",buyer_gstin:"Buyer GSTIN",taxable_value:"Taxable value",invoice_number:"Invoice number",invoice_date:"Invoice date",cgst:"CGST",sgst:"SGST",igst:"IGST"};
@@ -81,10 +82,10 @@ function draw(force){
  $("files").replaceChildren(...files.flatMap(f=>(f.pages.length>1?f.pages:[null]).map((p,i)=>{const c=el("button","chip"),n=(f.pages.length>1?[p]:f.pages).flatMap(q=>q.fields).filter(open).length;c.append(el("span","",f.name+(f.pages.length>1?", page "+(i+1):"")));
   c.append(f.state==="failed"?el("i","tag bad","Failed"):f.pages.length?el("i","tag"+(n?" review":""),n?n+" to check":"Ready"):el("i","tag wait",f.state==="queued"?"Waiting":"Reading"));c.lastChild.style.fontStyle="normal";
   c.setAttribute("aria-pressed",f===cur&&i===at);c.onclick=()=>{cur=f;at=i;draw(1)};return c})));
- $("csv").disabled=$("json").disabled=!done.length;
+ $("csv").disabled=$("json").disabled=$("pdf").disabled=!done.length;
  $("sum").replaceChildren(el("strong","",done.length?plural(done.length,"page")+" read":"Reading"),document.createTextNode(!done.length?". Results appear here as soon as a page is done.":left?`. ${plural(left,"field")} still marked for review in the download.`:". Every field is accepted or checked."));
  const p=cur.pages[at],key=[files.indexOf(cur),at,!!p,cur.state].join();
- const src=p?`api/page?id=${cur.id}&n=${at}`:cur.local;if(src&&$("page").getAttribute("src")!==src)$("page").src=src;$("page").hidden=!src;$("beam").hidden=!!p||cur.state==="failed";
+ const src=p||cur.images>at?`api/page?id=${cur.id}&n=${at}`:cur.local;if(src&&$("page").getAttribute("src")!==src)$("page").src=src;$("page").hidden=!src;$("beam").hidden=!!p||cur.state==="failed";
  if(!p)return progress();
  if(force||key!==drawn){drawn=key;result(p)}}
 
@@ -102,7 +103,7 @@ function result(p){const s=$("side"),h=el("div","head"),todo=p.fields.filter(ope
   t.append(el("span","tag "+(f.status==="accept"?"wait":f.status),f.status==="abstain"?"Unreadable":f.status==="accept"?"Editing":"Review"));
   f.reasons.slice(0,2).forEach(r=>u.append(el("li","",r[0].toUpperCase()+r.slice(1).replace(/\.?$/,"."))));
   const id=f.field.endsWith("gstin"),opts=new Map();if(f.value!=null)opts.set(String(f.value),[]);(f.readings||[]).forEach((v,n)=>{if(v!=null)opts.set(String(v),[...(opts.get(String(v))||[]),READ[n]])});
-  const set=v=>{f.checked=true;f.final=v;f.edit=false;draw(1);const nx=document.querySelector(".ask button");nx?nx.focus({preventScroll:true}):$("csv").focus({preventScroll:true})};
+  const set=v=>{f.checked=true;f.final=v;f.edit=false;draw(1);const nx=document.querySelector(".ask button");nx?nx.focus({preventScroll:true}):$("pdf").focus({preventScroll:true})};
   opts.forEach((who,v)=>{const q=el("button");q.append(el("b","",show(f,v,p.schema)),el("small","",(who.length?"From the "+who.join(", "):"Best match")+(!id?"":gstin(v)?". Check digit passes":". Check digit fails")));q.onclick=()=>set(v);k.append(q)});
   const none=el("button");none.append(el("b","","Not on the page"),el("small","","Leave it empty"));none.onclick=()=>set(null);k.append(none);
   i.placeholder="Or type what the page says";i.setAttribute("aria-label",label(f)+", typed value");b.disabled=true;const w=el("p","warn");w.hidden=true;i.oninput=()=>{b.disabled=!i.value.trim();const bad=id&&i.value.trim().length>14&&!gstin(i.value);w.hidden=!bad;w.textContent="This GSTIN fails its check digit. Compare it with the page once more."};i.onkeydown=e=>{if(e.key==="Enter"&&i.value.trim())set(i.value.trim())};b.onclick=()=>set(i.value.trim());
@@ -115,6 +116,11 @@ const outcome=f=>f.checked?"checked":f.edit?"review":f.status;
 const cell=x=>{let s=String(x??"");if(/^\s*[=+@\-\t]/.test(s)&&!isFinite(s))s="'"+s;return'"'+s.replaceAll('"','""')+'"'};
 $("csv").onclick=()=>save("\ufeff"+["file,page,field,value,status,approved_by,patram_value,reasons"].concat(files.flatMap(d=>d.pages.flatMap(p=>p.fields.map(f=>{const s=outcome(f);return[d.name,p.page,f.field,value(f),s,s==="checked"?"person":s==="accept"?"system":"",f.value,f.reasons.join("; ")].map(cell).join(",")})))).join("\r\n"),"csv","text/csv");
 $("json").onclick=()=>save(JSON.stringify(files.filter(d=>d.pages.length).map(d=>({file:d.name,type:d.schema,source:d.source,pages:d.pages.map(p=>({page:p.page,seconds:p.seconds,instructions_found:p.instructions,faint_print:p.faint,fields:p.fields.map(f=>({field:f.field,value:value(f),status:outcome(f),patram_value:f.value,patram_status:f.status,score:f.score,readings:f.readings,reasons:f.reasons}))}))})),null,2),"json","application/json");
+$("pdf").onclick=async()=>{const b=$("pdf");fail("");b.disabled=true;b.textContent="Making PDF";
+ const body=files.filter(d=>d.pages.length).map(d=>({id:d.id,answers:Object.fromEntries(d.pages.flatMap((p,n)=>p.fields.filter(f=>f.checked).map(f=>[n+"."+f.field,f.final])))}));
+ try{const r=await fetch("api/report",{method:"POST",body:JSON.stringify(body)});if(!r.ok)throw Error((await r.json().catch(()=>({}))).error||"The PDF could not be made. Try again.");save(await r.blob(),"pdf","application/pdf")}
+ catch(e){fail(e instanceof TypeError?"Could not reach the server. Check your connection and try again.":e.message);scrollTo(0,0)}
+ b.textContent="PDF";b.disabled=false};
 $("more").onclick=$("drop").onclick=()=>$("pick").click();$("pick").onchange=e=>{add([...e.target.files]);e.target.value=""};
 $("page").onclick=()=>$("page").classList.toggle("big");
 addEventListener("dragover",e=>{e.preventDefault();document.body.classList.add("drag")});addEventListener("dragleave",e=>{if(!e.relatedTarget)document.body.classList.remove("drag")});
@@ -125,6 +131,6 @@ async function status(){let r=null;try{const x=await fetch("api/info");r=x.ok?(a
  const n=$("state"),say=m=>{n.textContent=m;n.hidden=!m};$("drop").disabled=!r||r.state==="failed";$("samples").hidden=$("drop").disabled;
  if(!r||r.state==="failed"){say("Live reading isn’t connected here right now. ");const a=el("a","","Open the saved examples");a.href="dashboard.html";n.append(a)}
  else if(r.state==="loading"){say("Patram is still loading. You can add files now and they will start when it is ready.");setTimeout(status,5000)}
- else say(r.source.startsWith("Saved")?"This copy has no GPU, so it reads only the sample invoices below, from saved Patram replies.":"")}
+ else say("")}
 status();
 </script></body></html>
