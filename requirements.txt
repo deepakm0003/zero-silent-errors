@@ -10,6 +10,8 @@ pyarrow>=14
 huggingface_hub>=0.30
 threadpoolctl>=3
 pypdfium2>=4.30
+pillow-heif>=0.18
+reportlab>=4.2
 
 # running Patram 1.5 yourself (GPU machine) -- versions from the model card
 # torch==2.10.0
