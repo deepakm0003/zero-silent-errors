@@ -86,7 +86,7 @@ python app.py --runs runs/kaggle_v1/runs/gst_synth_0of2.jsonl runs/kaggle_v1/run
 
 For the full CORD image viewer, run `python -m benchmarks.cord --out data/cord --train-files 1`, then `python app.py --data data/cord --runs runs/kaggle_v1/runs/cord_0of2.jsonl runs/kaggle_v1/runs/cord_1of2.jsonl --gate runs/kaggle_v1/validated/cord.joblib`. With both datasets present, `python -m scripts.showcase` rebuilds the self-contained demo. Only load model files you built yourself.
 
-**Website.** Three pages: the landing page, a dashboard of nine saved Patram readings, and an upload page. Upload PNG, JPG or PDF files, check only the held fields, and download everything as CSV or JSON.
+**Website.** Three pages: the landing page, a dashboard of nine saved Patram readings, and an upload page. Upload photos (including iPhone HEIC), scans or PDFs, check only the held fields, and download everything as PDF, CSV or JSON.
 
 ```
 python -m scripts.reproduce --save models/frozen   # rebuild the frozen gates, only kept if every released decision matches
