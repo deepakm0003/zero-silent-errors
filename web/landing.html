@@ -85,8 +85,8 @@ footer{padding:54px 0 60px;font-size:15px;color:var(--mute)}footer .wrap{display
 </style></head><body class="nojs">
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar"><a class="name" href="#main"><svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><g fill="#00539f"><circle cx="4" cy="4" r="3"/><circle cx="13" cy="4" r="3"/><circle cx="22" cy="4" r="3"/><circle cx="4" cy="13" r="3"/><circle cx="13" cy="13" r="3"/><circle cx="4" cy="22" r="3"/><circle cx="13" cy="22" r="3"/><circle cx="22" cy="22" r="3"/></g><circle cx="22" cy="13" r="4" fill="#f39a1f"/></svg>Zero Silent Errors</a>
-<nav aria-label="Page"><a href="#results">Results</a><a href="#how">How it works</a><a href="#limits">Limits</a></nav>
-<a class="btn fill" href="dashboard.html">Open dashboard</a></div></header>
+<nav aria-label="Page"><a href="#results">Results</a><a href="#how">How it works</a><a href="#limits">Limits</a><a href="dashboard.html">Dashboard</a></nav>
+<a class="btn fill" href="upload.html">Upload invoice</a></div></header>
 
 <main id="main">
 <div class="hero"><div class="wrap">
@@ -166,7 +166,7 @@ const sync=()=>{const go=seen&&!paused;if(go&&!timer)timer=setTimeout(tick,500);
 if(calm){seq.forEach((_,i)=>mark(i));say("Invoice checked","One field needs a person");$("pause").hidden=true}
 else{new IntersectionObserver(e=>{seen=e[0].isIntersecting;sync()}).observe($("stage"));$("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"Play":"Pause";sync()}}
 const hd=document.querySelector("header"),stick=()=>hd.classList.toggle("stuck",scrollY>8);addEventListener("scroll",stick,{passive:true});stick();
-const links=[...document.querySelectorAll(".bar nav a")],no=new IntersectionObserver(es=>es.forEach(e=>{const a=links.find(l=>l.hash==="#"+e.target.id);e.isIntersecting?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current")}),{rootMargin:"-45% 0px -54% 0px"});links.forEach(l=>no.observe(document.querySelector(l.hash)));
+const links=[...document.querySelectorAll(".bar nav a[href^='#']")],no=new IntersectionObserver(es=>es.forEach(e=>{const a=links.find(l=>l.hash==="#"+e.target.id);e.isIntersecting?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current")}),{rootMargin:"-45% 0px -54% 0px"});links.forEach(l=>no.observe(document.querySelector(l.hash)));
 
 for(const [n,v] of [["First reading","32BBWPC5140Z9 J"],["Second prompt","32BBWPC5140Z9 J"],["Enlarged crop","32BBWPC5140Z9ZJ"]]){const r=document.createElement("div");r.className="row";r.innerHTML=`<small>${n}</small><div class="chars">${[...v].map((c,i)=>`<b class="${i==13?(c==" "?"gap":"hit"):""}">${c==" "?"?":c}</b>`).join("")}</div>`;$("chars").append(r)}
 $("chars").insertAdjacentHTML("beforeend",'<p class="verdict">Readings disagree at character 14.</p>');
@@ -190,5 +190,5 @@ once($("a"),goA);once($("b"),goB);
 once($("count"),()=>{if(calm)return;const s=performance.now();(function f(){const t=Math.min(1,(performance.now()-s)/1300);$("count").textContent=(82.23+(99.86-82.23)*(1-(1-t)**4)).toFixed(2);if(t<1)requestAnimationFrame(f)})()});
 document.querySelectorAll(".up").forEach(e=>once(e,()=>e.classList.add("in"),.12));
 const steps=[...document.querySelectorAll(".step")],so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$("how").dataset.step=e.target.dataset.s;steps.forEach(s=>s.classList.toggle("on",s===e.target))}}),{rootMargin:matchMedia("(max-width:960px)").matches?"-70% 0px -29% 0px":"-50% 0px -49% 0px"});steps.forEach(s=>so.observe(s));
-fetch("api/info").then(r=>r.ok?r.json():null).then(i=>{if(i?.reader&&!i.reader.source.startsWith("Saved"))$("live").textContent="PNG, JPG or PDF. Use synthetic or permitted documents only."}).catch(()=>{});
+fetch("api/info").then(r=>r.ok?r.json():null).then(i=>{if(i?.reader&&!i.reader.source.startsWith("Saved"))$("live").textContent="Photos, scans or PDF. Use synthetic or permitted documents only."}).catch(()=>{});
 </script></body></html>
