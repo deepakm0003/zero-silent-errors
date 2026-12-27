@@ -1,5 +1,7 @@
 """One-command CPU reproduction from the release archive. No model weights required."""
+import argparse
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -11,6 +13,9 @@ RELEASE = ROOT/"submission"
 
 
 def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--save", type=Path, help="keep the two verified gates in this folder, for the upload page")
+    save = p.parse_args().save
     with tempfile.TemporaryDirectory() as tmp:
         temp = Path(tmp)
         with ZipFile(RELEASE/"Patram-Replay.zip") as z:
@@ -34,6 +39,11 @@ def main():
             if decisions(RELEASE) != decisions(temp/"results"):
                 raise ValueError(f"{name}: per-field replay differs")
             print(name, "matched all released test decisions and summary counts.")
+        if save:  # reached only when every released decision matched
+            save.mkdir(parents=True, exist_ok=True)
+            for name in ("gst_synth", "cord"):
+                shutil.copy(temp/"results"/(name+".joblib"), save)
+            print("Verified gates saved to", save)
 
 
 if __name__ == "__main__":
