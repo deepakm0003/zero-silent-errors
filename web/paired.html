@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Patram · Document review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f4;color:#152e37;font:15px/1.45 system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit;border:1px solid #c5d3d6;background:white;border-radius:8px;padding:9px 13px;min-width:0}
+button,select{cursor:pointer}button{font-weight:600}button:hover:enabled,.reading:hover:enabled{background:#def4ef;color:#00574e;border-color:#088176}
+:focus-visible{outline:3px solid #f8af39;outline-offset:2px}button:disabled{opacity:.53;cursor:default}
+header{background:#102e37;color:white}.bar,main,footer{max-width:1480px;margin:auto;padding:18px 3vw}
+.bar,.tools,.line,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar{justify-content:space-between}.logo{display:flex;align-items:center;gap:11px;font-size:20px;font-weight:700}
+.mark{display:grid;place-items:center;width:34px;height:34px;color:#123f40;background:#78e0c3;border-radius:10px}
+.logo span{font-size:14px;font-weight:400;color:#bdd3d7;border-left:1px solid #59717a;padding-left:13px}
+select{max-width:100%;font-weight:600;color:#152e37}.tools{justify-content:space-between;margin:2px 0 17px}
+h1,h2,p{margin:0}h1{font-size:22px}h2{font-size:21px}small,footer,.sub{font-size:13px;color:#536c75}
+.grid{display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,1fr);align-items:start;gap:20px}
+.card{background:white;border:1px solid #d6e1e4;border-radius:14px;overflow:hidden;box-shadow:0 3px 8px #152e3706}
+.source{position:sticky;top:10px}.line{justify-content:space-between;padding:12px 18px}
+#frame{height:calc(100vh - 287px);min-height:340px;overflow:auto;background:#d9e2e4}
+img{display:block;margin:auto;width:100%;height:auto}
+#zoom{padding:0;max-width:32vw;accent-color:#037c70}.primary{background:#006e62;color:white;border-color:#006e62}
+#detail{padding:20px}#why{font-size:14px;margin:12px 0 16px;border-left:3px solid #ce8a29;padding:10px 12px;background:#fff6e6;color:#614311}
+#why:empty{display:none}.readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.reading{display:flex;flex-direction:column;gap:7px;background:#f6f9fa;text-align:left;padding:11px;overflow-wrap:anywhere}
+.reading:disabled{opacity:1;color:#765111}.reading b,#list b{font:600 15px/1.4 ui-monospace,Consolas,monospace}
+.reading small{font-weight:500}.reading.chosen{border-color:#098072;background:#ebfaf6}
+#edit{width:100%;font:17px ui-monospace,Consolas,monospace;margin:6px 0 12px;padding:12px}
+label{font-weight:600}#progress{color:#006e62;font-weight:650}.actions{gap:8px}
+#list{border-top:1px solid #d6e1e4;max-height:42vh;overflow:auto}
+.item{border:0;border-radius:0;border-bottom:1px solid #e5ecee;display:grid;width:100%;grid-template-columns:1fr 1.35fr auto;gap:10px;align-items:center;text-align:left;padding:11px 18px;font-size:14px;overflow-wrap:anywhere}
+.item.active{background:#e8f5f3;border-left:4px solid #087768;padding-left:14px}
+.pill{background:#e3f5ee;color:#006753;padding:4px 9px;border-radius:12px;font-size:12px;font-weight:650}
+.review,.draft{background:#fff0cd;color:#7e4c00}.abstain{background:#ffe3e2;color:#953134}
+#notice{color:#704000;margin-top:7px;font-size:14px}#notice:empty{display:none}
+#listTitle{border-top:1px solid #d6e1e4;background:#f7fafa}#listTitle input{accent-color:#006e62}
+footer{padding-top:0}a{color:#006e62}
+@media(max-width:850px){.grid{grid-template-columns:1fr;gap:12px}.source{top:0;z-index:1}#frame{height:29vh;min-height:120px}.source .line{padding:6px 10px}.source .sub{display:none}.bar,main{padding:12px}.tools{margin-bottom:11px}.bar select{width:100%}#detail{padding:14px}.reading{padding:7px}.reading b{font-size:13px}.actions button{font-size:14px;padding:8px}.item{padding:10px}.item.active{padding-left:6px}.logo{font-size:18px}h1{font-size:19px}}
+</style>
+<header><div class="bar">
+<div class="logo"><div class="mark">P</div>Patram<span>Document review</span></div>
+<select id="pick" aria-label="Select a saved document"></select></div></header>
+<main>
+<div class="tools"><div><h1 id="name"></h1><p id="progress" aria-live="polite"></p></div>
+<div class="actions"><button id="next">Next pending</button><button id="audit">Audit JSON</button><button class="primary" id="csv">Export CSV</button></div></div>
+<div class="grid">
+<section class="card source"><div class="line"><strong>Source image</strong><div class="actions"><label for="zoom" id="pct">100%</label><input id="zoom" type="range" min="55" max="300" step="5" value="100"></div></div>
+<div id="frame"><img id="scan" alt="Document to verify"></div>
+<div class="line sub" id="credit"></div></section>
+<section class="card"><div id="detail">
+<div class="line" style="padding:0"><h2 id="field"></h2><span id="tag"></span></div>
+<p id="why"></p>
+<div class="sub">Choose a reading to copy it. Check the image before confirming.</div>
+<div class="readings" id="choices"></div>
+<label for="edit">Reviewer value</label>
+<input id="edit" autocomplete="off" placeholder="Enter a printed value or mark absent">
+<div class="actions"><button id="confirm" class="primary">Confirm value</button><button id="absent">Mark absent</button><button id="reset">Reset field</button></div>
+<p id="notice" role="status"></p></div>
+<div class="line" id="listTitle"><strong>Fields on this page</strong><label><input type="checkbox" id="filter"> Pending only</label></div>
+<div id="list"></div></section></div>
+</main>
+<footer>Offline replay of saved model outputs. Reference labels are excluded. Changes stay in this tab until reload. Export each completed page to keep your work. The audit includes both readings and the final decisions.</footer>
+<script>
+"use strict";
+const pages=/*PAGES*/null;
+const $=id=>document.getElementById(id);
+function node(type,text,style){const n=document.createElement(type);n.textContent=text;n.className=style||"";return n}
+const titles={accept:"Accepted",review:"Review",abstain:"Rescan",confirmed:"Confirmed",draft:"Editing"};
+const missing={absent:"Not found",omitted:"Omitted",unreadable:"Unreadable",duplicate:"Duplicate key",invalid:"Invalid"};
+function label(k){return k.replaceAll("_"," ").replace(/gstin|[ics]gst/g,x=>x.toUpperCase()).replace(/^./,x=>x.toUpperCase())}
+let page,current;
+function status(r){return Object.hasOwn(r,"draft")?"draft":Object.hasOwn(r,"confirmed")?"confirmed":r.status}
+function pending(r){return !["confirmed","accept"].includes(status(r))}
+function value(r){return Object.hasOwn(r,"confirmed")?r.confirmed:r.candidate}
+function badge(r){const s=status(r);return node("span",titles[s],"pill "+s)}
+function loadPage(i){
+ page=pages[i];$("name").textContent=page.schema==="gst"?"GST invoice":"CORD receipt";
+ $("scan").onload=()=>{const f=$("frame");f.scrollTo(0,page.schema==="cord"?(f.scrollHeight-f.clientHeight)*.56:0)};
+ $("scan").src=page.src;$("scan").alt=page.doc;$("zoom").value=100;zoom();$("frame").scrollTo(0,0);
+ $("credit").textContent=page.doc+"  ·  "+(page.schema==="gst"?"Synthetic invoice":"NAVER CLOVA · CORD v2 · CC BY 4.0");
+ select(page.rows.find(r=>pending(r)&&r.conflict&&r.base.state==="value")||page.rows.find(pending)||page.rows[0]);
+}
+function refresh(){
+ const count=page.rows.filter(pending).length;
+ $("progress").textContent=count?count+" of "+page.rows.length+" fields pending":"All "+page.rows.length+" fields resolved";
+ for(const id of ["csv","audit"])$(id).disabled=count>0;
+ $("next").disabled=!count;$("tag").replaceChildren(badge(current));$("list").replaceChildren();
+ for(const r of page.rows){
+   if($("filter").checked&&!pending(r))continue;
+   const button=node("button","","item"+(r===current?" active":""));
+   button.append(node("span",label(r.field)),node("b",r.draft??value(r)??(pending(r)?"Check page":"Absent")),badge(r));
+   button.onclick=()=>select(r);$("list").append(button);
+ }
+}
+function draft(text){
+ current.draft=text;$("edit").value=text;$("notice").textContent="Unconfirmed edit. Check the source before saving.";
+ for(const btn of $("choices").children)btn.classList.toggle("chosen",btn.lastChild.textContent===text);
+ refresh();
+}
+function select(r){
+ current=r;$("field").textContent=label(r.field);$("why").textContent=r.reasons.join(" ");
+ $("choices").replaceChildren();
+ for(const [title,item] of [["Six reads",{value:r.prior,state:r.prior==null?"absent":"value"}],["Original B",r.base],["Tuned B",r.tuned]]){
+   const btn=node("button","","reading");btn.disabled=item.state!=="value";
+   btn.append(node("small",title),node("b",missing[item.state]??item.value));
+   btn.onclick=()=>draft(String(item.value));$("choices").append(btn);
+ }
+ $("edit").value=r.draft??value(r)??"";
+ $("notice").textContent=status(r)==="draft"?"Unconfirmed edit.":status(r)==="confirmed"?"Human decision saved for this session.":r.status==="abstain"?"Request a clearer copy if you cannot verify this field.":"";
+ refresh();
+}
+function confirmValue(v){
+ if(v===""){$("notice").textContent="Enter a value. Use Mark absent only if the field is missing." ;return}
+ delete current.draft;current.confirmed=v;select(current);
+}
+function zoom(){$("scan").style.width=$("pct").textContent=$("zoom").value+"%"}
+$("zoom").oninput=zoom;$("edit").oninput=e=>draft(e.target.value);
+$("confirm").onclick=()=>confirmValue($("edit").value.trim());$("absent").onclick=()=>confirmValue(null);
+$("reset").onclick=()=>{delete current.confirmed;delete current.draft;select(current)};
+$("filter").onchange=refresh;
+$("next").onclick=()=>{const rows=page.rows,i=rows.indexOf(current);select(rows.slice(i+1).concat(rows.slice(0,i+1)).find(pending))};
+function csvCell(v){
+ let text=String(v??"");if(/^\s*[=+@-]/.test(text))text="'"+text;
+ return '"'+text.replaceAll('"','""')+'"';
+}
+function save(format){
+ if(page.rows.some(pending))return;
+ const fields=page.rows.map(r=>({...r,final:value(r),decision:status(r)}));
+ const log={document:page.doc,source_sha256:page.sha256,schema:page.schema,fields};
+ const csv=["document,field,value,presence,decision",...fields.map(r=>[page.doc,r.field,r.final,r.final===null?"absent":"present",r.decision].map(csvCell).join(","))].join("\r\n");
+ const json=format==="json";
+ const url=URL.createObjectURL(new Blob([json?JSON.stringify(log,null,2):csv],{type:json?"application/json":"text/csv;charset=utf-8"}));
+ const link=node("a","");link.href=url;link.download=page.doc+"-review."+format;link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+$("csv").onclick=()=>save("csv");$("audit").onclick=()=>save("json");
+pages.forEach((p,i)=>$("pick").add(new Option((i+1)+" / "+pages.length+"   "+p.title,i)));
+$("pick").onchange=e=>loadPage(+e.target.value);loadPage(0);
+</script>
+</html>
