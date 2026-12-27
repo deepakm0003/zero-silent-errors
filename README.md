@@ -2,11 +2,28 @@
 
 Patram Innovision Hackathon by BharatGen, **Track 3: Zero silent errors**.
 
+# 🎯 99.86% accuracy on accepted answers
+
+## 1 wrong out of 739, on 183 real receipts the project had never used
+
+Accepted answers cover **57.7%** of all fields. The other 42.3% go to a person or are marked unreadable, instead of being guessed. All rules were frozen before this test.
+
+| Who decides what to accept? | Accepted | Coverage | ❌ Wrong | Accuracy on accepted |
+|---|---:|---:|---:|---:|
+| Accept everything Patram says | 1,281 | 100% | 162 | 87.35% |
+| Trust Patram's own "high" confidence | 743 | 58.0% | **132** | 82.23% |
+| **Ours, balanced** | 965 | 75.3% | 7 | **99.27%** |
+| **Ours, precision** | 739 | 57.7% | **1** | **99.86%** |
+
+### At the same coverage, wrong approvals drop from 132 to 1
+
+Of those 132, 124 fill in a field the receipt's label leaves absent, often by repeating the total as a subtotal. The receipts are public CORD v2 receipts from Indonesia, so this is not a measurement on real Indian invoices. One test cannot promise the same rate everywhere. [Full results and failures](WRITEUP.md#fresh-project-unseen-cord-validation-26-december-2026)
+
+---
+
 **Quick start** • Download [Patram-Demo.html](submission/Patram-Demo.html) and open it in a browser. Compare the GSTIN readings, confirm the correction and inspect the exported CSV. The final receipt demonstrates an accepted mistake.
 
 [Two-page report](submission/Patram-Track-3.pdf) · [Captioned video](submission/Patram-Walkthrough.mp4) · [All results](WRITEUP.md)
-
-**Main result, on 183 public receipts the project had never used, with every rule frozen beforehand:** accepting every answer lets 162 of 1,281 wrong values through. The precision policy accepts 739 fields (57.7%) with 1 wrong, 99.86% accuracy. The balanced policy accepts 965 (75.3%) with 7 wrong, 99.27%. The rest go to a person.
 
 On our synthetic GST invoices, grouped cross-validation cut silent errors from 48 to 18, while coverage fell from 89.9% to 84.9%.
 
@@ -49,7 +66,7 @@ Download the repository and run these commands from its root in a Python 3.11 vi
 ```bash
 python -m pip install -r requirements-replay.txt
 python -m pytest -q tests
-python -m scripts.reproduce
+python -m scripts.reproduce         # GST and CORD test sets
 ```
 
 Run `python -m scripts.audit_run submission/Patram-Replay.zip` for the original Kaggle decisions and earlier exploratory policies. The fixed 0.98 cutoff and the early strict rules in that audit are historical comparisons. The submitted policy uses `scripts.validate`, including field-specific features, recovery and the faint-print screen. See [the results and caveats](WRITEUP.md).
