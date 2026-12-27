@@ -19,6 +19,7 @@ from evaluate import split_of
 from zse.features import complete, load_cache
 from zse.parsing import is_correct
 from zse.pipeline import Gate, judge, read_document
+from zse.scan import scan_file
 
 HERE = Path(__file__).resolve().parent
 MAX_UPLOAD = 20 * 1024 * 1024
@@ -47,7 +48,8 @@ class Demo:
 
     def doc(self, doc_id):
         rec = self.recs[doc_id]
-        out = judge(rec, self.replies[doc_id], self.gate)
+        faint = bool(self.gate.info.get("scan")) and scan_file(self.data / rec["image"])
+        out = judge(rec, self.replies[doc_id], self.gate, faint=faint)
         for f in out["fields"]:
             f["truth"] = rec["fields"].get(f["field"])
             f["correct"] = is_correct(f["field"], f["value"], f["truth"])
