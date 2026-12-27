@@ -109,3 +109,16 @@ def test_report_uses_server_decisions_and_marks_a_persons_answers():
     assert "Fields: 1 accepted, 1 checked by a person, 1 waiting for a check" in text.replace("\r\n", " ")
     with pytest.raises(live.Refused):
         r.report([{"id": "gone"}])
+
+
+def test_read_files_saves_every_format(tmp_path):
+    import subprocess
+    import sys
+    if not (live.HERE/"models/frozen/gst_synth.joblib").exists():
+        pytest.skip("run python -m scripts.reproduce --save models/frozen first")
+    (tmp_path/"bill.docx").write_bytes(b"PK\x03\x04 a Word file")
+    sample = live.HERE/"data/gst_synth/images/gst_0023_clean.png"
+    r = subprocess.run([sys.executable, "-m", "scripts.read_files", str(sample), str(tmp_path/"bill.docx"), "--saved", "--out", str(tmp_path/"out")],
+                       cwd=live.HERE, capture_output=True, text=True, encoding="utf8", env={**__import__("os").environ, "PYTHONIOENCODING": "utf8"})
+    assert r.returncode == 1 and "NOT READ" in r.stdout and "10 of 11 fields accepted" in r.stdout
+    assert sorted(p.name for p in (tmp_path/"out").iterdir()) == ["report.pdf", "results.csv", "results.json"]
