@@ -19,6 +19,8 @@ Accepted answers cover **57.7%** of all fields. The other 42.3% go to a person o
 
 Of those 132, 124 fill in a field the receipt's label leaves absent, often by repeating the total as a subtotal. The receipts are public CORD v2 receipts from Indonesia, so this is not a measurement on real Indian invoices. One test cannot promise the same rate everywhere. [Full results and failures](WRITEUP.md#fresh-project-unseen-cord-validation-26-december-2026)
 
+**Check it yourself** on a CPU, with no GPU or API key: `python -m pip install -r requirements-replay.txt`, then `python -m scripts.reproduce_fresh`. It refits both policies and prints this table from Patram's saved replies.
+
 ---
 
 **Quick start** • Download [Patram-Demo.html](submission/Patram-Demo.html) and open it in a browser. Compare the GSTIN readings, confirm the correction and inspect the exported CSV. The final receipt demonstrates an accepted mistake.
@@ -67,6 +69,7 @@ Download the repository and run these commands from its root in a Python 3.11 vi
 python -m pip install -r requirements-replay.txt
 python -m pytest -q tests
 python -m scripts.reproduce         # GST and CORD test sets
+python -m scripts.reproduce_fresh   # the 183 unseen receipts
 ```
 
 Run `python -m scripts.audit_run submission/Patram-Replay.zip` for the original Kaggle decisions and earlier exploratory policies. The fixed 0.98 cutoff and the early strict rules in that audit are historical comparisons. The submitted policy uses `scripts.validate`, including field-specific features, recovery and the faint-print screen. See [the results and caveats](WRITEUP.md).
