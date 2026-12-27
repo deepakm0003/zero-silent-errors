@@ -92,7 +92,7 @@ footer{padding:54px 0 60px;font-size:15px;color:var(--mute)}footer .wrap{display
 <div class="hero"><div class="wrap">
 <div><h1>Know which answers <em>to trust.</em></h1>
 <p class="lead">Patram 1.5 reads your invoice. We check every field and mark it accept, review or abstain, so a wrong GSTIN doesn’t slip quietly into your books.</p>
-<div class="acts"><a class="btn fill" href="dashboard.html">Open dashboard</a><a class="btn line" href="#how">See how it works</a></div>
+<div class="acts"><a class="btn fill" href="dashboard.html">Open dashboard</a><a class="btn line" href="upload.html">Upload an invoice</a></div>
 <p class="fine">Built for the Patram Innovision Hackathon, Track 3.</p></div>
 <div class="stage" id="stage">
 <div class="paper"><img src="assets/invoice.webp" width="1240" height="1060" alt="Synthetic GST invoice from Mahalaxmi Pharma Distributors to New Traders and Sons. Ten fields are accepted and the seller GSTIN goes to review."><div class="beam" id="beam"></div><div id="boxes" aria-hidden="true"></div></div>
@@ -136,7 +136,7 @@ footer{padding:54px 0 60px;font-size:15px;color:var(--mute)}footer .wrap{display
 </div></div></section>
 
 <section class="try" style="padding-top:20px"><div class="wrap up"><div class="panel"><div><h2>See it decide</h2><p class="sub">Open real saved readings of clear, blurred and tampered pages. Compare the readings, fix what is flagged, and export the result.</p><p style="margin-top:28px"><a class="btn fill" href="dashboard.html">Open dashboard</a></p></div>
-<a class="drop" href="dashboard.html#upload"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 31V9M15 17l9-9 9 9M8 31v7a3 3 0 0 0 3 3h26a3 3 0 0 0 3-3v-7"/></svg><b>Upload an invoice</b><span id="live">Live reading needs a running Patram GPU server. Saved examples work without one.</span></a></div></div></section>
+<a class="drop" href="upload.html"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 31V9M15 17l9-9 9 9M8 31v7a3 3 0 0 0 3 3h26a3 3 0 0 0 3-3v-7"/></svg><b>Upload an invoice</b><span id="live">Live reading needs a running Patram GPU server. Saved examples work without one.</span></a></div></div></section>
 
 <section class="limits" id="limits"><div class="wrap"><div class="up"><h2>What still slips through</h2><p class="sub">A trust system should be clear about its own mistakes.</p></div>
 <dl class="up"><div><dt>One missed discount</dt><dd>The single wrong answer on the unseen receipts said there was no discount. The label says 9,818.</dd></div>
@@ -190,5 +190,5 @@ once($("a"),goA);once($("b"),goB);
 once($("count"),()=>{if(calm)return;const s=performance.now();(function f(){const t=Math.min(1,(performance.now()-s)/1300);$("count").textContent=(82.23+(99.86-82.23)*(1-(1-t)**4)).toFixed(2);if(t<1)requestAnimationFrame(f)})()});
 document.querySelectorAll(".up").forEach(e=>once(e,()=>e.classList.add("in"),.12));
 const steps=[...document.querySelectorAll(".step")],so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$("how").dataset.step=e.target.dataset.s;steps.forEach(s=>s.classList.toggle("on",s===e.target))}}),{rootMargin:matchMedia("(max-width:960px)").matches?"-70% 0px -29% 0px":"-50% 0px -49% 0px"});steps.forEach(s=>so.observe(s));
-fetch("api/info").then(r=>r.ok?r.json():null).then(i=>{if(i?.live)$("live").textContent="PNG or JPG, up to 20 MB. Use synthetic or permitted documents only."}).catch(()=>{});
+fetch("api/info").then(r=>r.ok?r.json():null).then(i=>{if(i?.reader&&!i.reader.source.startsWith("Saved"))$("live").textContent="PNG, JPG or PDF. Use synthetic or permitted documents only."}).catch(()=>{});
 </script></body></html>
