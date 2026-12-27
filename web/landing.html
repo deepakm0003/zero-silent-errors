@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zero Silent Errors | Know which answers to trust</title>
+<meta name="description" content="Patram 1.5 reads an invoice. Every field comes back marked accept, review or abstain. 99.86% accuracy on accepted answers across 183 unseen public receipts.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light;--blue:#00539f;--deep:#003a70;--sky:#dcebfa;--wash:#f2f7fd;--line:#cfdeed;--ink:#1d2632;--mute:#566171;--saffron:#f39a1f;
+--ok:#0b6b4b;--ok-bg:#def3ea;--warn:#8a4b00;--warn-bg:#fdeccf;--bad:#c8321f;--dot:#5b96cf;
+--display:"Bricolage Grotesque","Segoe UI",sans-serif;--mono:"JetBrains Mono",Consolas,monospace;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:68px}
+body{margin:0;color:var(--ink);background:#fff;font:17px/1.6 Inter,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto}a{color:var(--blue)}h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.03em;line-height:1.06;margin:0;text-wrap:balance}
+p{margin:0}.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+:focus-visible{outline:3px solid var(--saffron);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;background:#fff;padding:8px 14px;z-index:20}
+
+header{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid transparent;transition:border-color .3s}header.stuck{border-color:var(--line)}
+.bar{display:flex;align-items:center;height:68px;gap:28px}.name{display:flex;align-items:center;gap:12px;font:600 20px/1.2 var(--display);letter-spacing:-.02em;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap}
+.bar nav{display:flex;gap:4px}.bar nav a{color:var(--mute);text-decoration:none;font-size:15px;font-weight:500;padding:8px 14px;border-radius:8px;transition:background .2s,color .2s}.bar nav a:hover{color:var(--blue)}.bar nav a[aria-current]{color:var(--blue);background:#e6f0fa}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;font-weight:600;font-size:16px;text-decoration:none;white-space:nowrap;border:1px solid var(--blue);cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s,background .2s}
+.btn.fill{color:#fff;background:var(--blue)}.btn.fill:hover{background:var(--deep);transform:translateY(-2px)}
+.btn.line{color:var(--blue);background:#fff}.btn.line:hover{background:var(--wash)}.bar .btn{min-height:42px;padding:0 16px;font-size:15px;border-radius:10px}
+
+.hero{padding:44px 0 84px;background:radial-gradient(900px 520px at 82% 38%,#dcebfa 0,#dcebfa00 70%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:56px;align-items:center}
+h1{font-size:clamp(46px,6vw,80px)}h1 em{font-style:normal;color:var(--blue)}
+.lead{font-size:20px;line-height:1.55;color:var(--mute);margin:26px 0 32px;max-width:33em}.acts{display:flex;flex-wrap:wrap;gap:12px}
+.fine{font-size:14px;color:var(--mute);margin-top:22px}
+
+.paper{position:relative;background:#fff;border-radius:14px 14px 0 0;border:1px solid var(--line);overflow:hidden}.paper img{display:block;width:100%}
+.beam{position:absolute;left:0;right:0;top:0;height:64px;margin-top:-64px;background:linear-gradient(#00539f00,#00539f24);border-bottom:2px solid var(--blue);transition:top .55s var(--ease),opacity .4s;opacity:0}.beam.on{opacity:1}
+.box{position:absolute;border:1.5px solid #00539f;border-radius:4px;background:#00539f12;opacity:0;transform:scale(1.15);transition:opacity .3s,transform .4s var(--ease)}.box.warn{border-color:#d97c00;background:#f39a1f26}.box.on{opacity:1;transform:none}
+.tag{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;color:var(--ok);background:var(--ok-bg);white-space:nowrap}.tag.r{color:var(--warn);background:var(--warn-bg)}
+.box .tag{position:absolute;top:50%;left:calc(100% + 7px);font-size:11px;line-height:1;padding:4px 8px;transform:translateY(-50%) scale(.3);opacity:0;transition:opacity .2s .3s,transform .4s var(--ease) .3s}.box.left .tag{left:auto;right:calc(100% + 7px)}.box.on .tag{opacity:1;transform:translateY(-50%)}
+.live{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;background:var(--deep);color:#fff;border-radius:0 0 14px 14px;padding:16px 20px;box-shadow:0 34px 54px -34px #0b3562}.live small{display:block;font-size:14px;color:#c6d9ec}.live b{display:block;font-weight:600;font-size:18px;line-height:1.35;min-height:1.35em}
+.tally{font-size:14px;color:#c6d9ec;text-align:right;font-variant-numeric:tabular-nums}.tally strong{color:#fff;font-size:18px}
+.replay{font:500 14px Inter,sans-serif;color:var(--blue);background:none;border:0;padding:10px 0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.stagefoot{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:14px;color:var(--mute);margin-top:8px}
+
+section{padding:96px 0}h2{font-size:clamp(34px,4.4vw,56px)}.sub{color:var(--mute);font-size:19px;max-width:38em;margin-top:18px}
+.proof{background:var(--deep);color:#fff}.proof .sub{color:#c6d9ec}.proof a{color:#fff}
+.score{display:grid;grid-template-columns:auto 1fr;gap:20px 56px;align-items:end;margin-bottom:54px}
+.big{font:600 clamp(84px,14vw,188px)/.84 var(--display);letter-spacing:-.06em;font-variant-numeric:tabular-nums}.big i{font-style:normal;color:var(--saffron)}
+.score p{max-width:27em;font-size:19px;color:#dbe8f5}.score strong{color:#fff}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:22px}.field{background:#fff;color:var(--ink);border-radius:18px;padding:26px 26px 22px;margin:0;position:relative}
+.field figcaption{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:18px}.field h3{font-size:22px;letter-spacing:-.02em}.field span.n{display:block;color:var(--mute);font-size:15px;margin-top:5px}
+.wrong{text-align:right;white-space:nowrap;font-size:15px;color:var(--mute)}.wrong b{display:block;font:600 46px/1 var(--display);letter-spacing:-.04em;color:var(--ink)}
+canvas{display:block;width:100%}.key{display:flex;gap:20px;font-size:14px;color:#c6d9ec;margin:18px 0 0;flex-wrap:wrap}.key span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:#5b96cf}.key .x:before{background:#ff6f57}
+#tip{position:fixed;z-index:15;pointer-events:none;background:var(--ink);color:#fff;font-size:13.5px;line-height:1.4;padding:8px 12px;border-radius:8px;max-width:230px;opacity:0;transition:opacity .15s}
+.note{max-width:62em;color:#c6d9ec;font-size:16px;margin-top:22px}
+.tablebox{overflow-x:auto;margin-top:40px}table{border-collapse:collapse;width:100%;min-width:560px;font-size:16px}th,td{text-align:right;padding:13px 10px;border-bottom:1px solid #ffffff2e;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left;padding-left:0}thead th{font-weight:500;color:#c6d9ec;font-size:14px}tbody th{font-weight:500}.top th,.top td{font-weight:600;border-bottom:2px solid var(--saffron)}
+
+.how .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:72px}.how .head{grid-column:1/-1}
+.scene{position:sticky;top:max(92px,calc(50vh - 240px));height:min(520px,calc(100vh - 150px));background:var(--wash);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.frame{position:absolute;inset:0;padding:30px;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(26px) scale(.98);transition:opacity .5s,transform .6s var(--ease);visibility:hidden}
+.how[data-step="1"] .f1,.how[data-step="2"] .f2,.how[data-step="3"] .f3,.how[data-step="4"] .f4{opacity:1;transform:none;visibility:visible}
+.step{min-height:62vh;display:flex;flex-direction:column;justify-content:center;opacity:.32;transition:opacity .4s}.step.on{opacity:1}.step h3{font-size:31px}.step p{color:var(--mute);margin-top:14px;max-width:31em}
+.six{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.six figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;opacity:0;transform:translateY(20px)}
+.six i{display:block;height:128px;background:#fff url(assets/invoice.webp) no-repeat top/100%;border-bottom:1px solid var(--line)}.six figcaption{font-size:13.5px;line-height:1.35;padding:9px 11px;font-weight:500}
+.c3 i{background-size:210%;background-position:0 0}.c4 i{background-size:210%;background-position:100% 100%}.c5 i{background-size:340%;background-position:4% 30%}.c6 i{background-size:260%;background-position:0 98%}
+[data-step="1"] .six figure{animation:slideup .5s var(--ease) calc(var(--i)*.09s) forwards}@keyframes slideup{to{opacity:1;transform:none}}
+.row{margin:11px 0}.row small{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}.chars{display:grid;grid-template-columns:repeat(15,1fr);gap:4px;font:600 clamp(12px,1.5vw,19px)/1 var(--mono)}
+.chars b{font-weight:600;background:#fff;border:1px solid var(--line);border-radius:5px;padding:12px 0;text-align:center}.chars .gap{background:none;border:2px dashed #d97c00;color:var(--warn)}.chars .hit{background:var(--saffron);border-color:var(--saffron);color:#2a1800}
+[data-step="2"] .chars .gap,[data-step="2"] .chars .hit{animation:bump .7s var(--ease) .55s both}@keyframes bump{0%{transform:scale(1)}45%{transform:scale(1.35)}100%{transform:none}}
+.verdict{margin-top:20px;font-size:16px;font-weight:500}
+.checks{list-style:none;margin:0;padding:0}.checks li{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line);opacity:0}.checks code{display:block;font:500 13.5px/1.5 var(--mono);color:var(--mute)}
+[data-step="3"] .checks li{animation:slideup .45s var(--ease) calc(var(--i)*.16s) forwards}
+.tag.bad{color:#a3210f;background:#fde3df}
+.sum{display:flex;gap:12px;margin-bottom:18px}.sum div{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px;color:var(--mute)}.sum b{display:block;font:600 40px/1 var(--display);color:var(--ink)}
+.ask{background:#fff;border:2px solid var(--saffron);border-radius:14px;padding:18px}.ask small{color:var(--mute);font-size:14px}.ask .v{font:600 20px/1.5 var(--mono);overflow-wrap:anywhere}.ask .v u{text-decoration:none;background:var(--saffron);border-radius:3px;padding:0 2px}
+.ask .go{display:inline-block;margin-top:10px;background:var(--blue);color:#fff;border-radius:99px;padding:8px 18px;font-weight:600;font-size:15px}[data-step="4"] .go{animation:press .5s 1.3s both}@keyframes press{50%{transform:scale(.9);background:var(--ok)}100%{background:var(--ok)}}
+
+.try .panel{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:center;background:linear-gradient(135deg,var(--sky),#eef5fd 60%,#fff1dc);border-radius:26px;padding:56px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;min-height:250px;border:2px dashed #7fa9d3;border-radius:18px;background:#ffffffb8;color:var(--ink);text-decoration:none;padding:24px;transition:.25s}.drop:hover{border-color:var(--blue);background:#fff}.drop svg{width:46px;color:var(--blue);transition:transform .35s var(--ease)}.drop:hover svg{transform:translateY(-6px)}.drop b{font:600 23px var(--display)}.drop span{font-size:15px;color:var(--mute);max-width:24em}
+.limits{background:var(--wash)}.limits dl{display:grid;grid-template-columns:repeat(2,1fr);gap:38px 64px;margin:48px 0 0}.limits dt{font:600 25px/1.2 var(--display);letter-spacing:-.02em}.limits dd{margin:8px 0 0;color:var(--mute)}
+footer{padding:54px 0 60px;font-size:15px;color:var(--mute)}footer .wrap{display:grid;grid-template-columns:1fr auto;gap:32px}footer nav{display:flex;flex-wrap:wrap;gap:12px 26px;align-content:start}footer p+p{margin-top:8px}footer p{max-width:46em}
+.up{opacity:0;transform:translateY(26px);transition:opacity .7s,transform .8s var(--ease)}.up.in,.nojs .up{opacity:1;transform:none}
+
+@media(max-width:960px){.hero .wrap{grid-template-columns:1fr;gap:44px}.bar nav{display:none}.score{grid-template-columns:1fr}.pair{grid-template-columns:1fr}
+.how .wrap{display:block}.how .head{margin-bottom:28px}.scenes{display:contents}.scene{top:68px;height:334px;z-index:2;box-shadow:0 0 0 1px #fff,0 16px 20px #fff}.frame{padding:16px}.step{min-height:62vh}.step h3{font-size:27px}.six{gap:8px}.six i{height:74px}.six figcaption{font-size:12px;padding:6px 8px;min-height:44px}.checks li{padding:9px 0;font-size:15px}.checks code{font-size:11px}.chars b{padding:9px 0}.sum div{padding:10px 12px}.sum b{font-size:30px}
+.try .panel{grid-template-columns:1fr;padding:32px 24px}.limits dl{grid-template-columns:1fr;gap:28px}footer .wrap{grid-template-columns:1fr}section{padding:72px 0}}
+@media(max-width:520px){.name{font-size:17px;gap:9px}.bar{gap:10px}.bar .btn{padding:0 13px}.field{padding:20px 18px}.chars{gap:2px}.wrong b{font-size:38px}.box .tag{font-size:9px;padding:3px 5px;left:calc(100% + 4px)}.box.left .tag{right:calc(100% + 4px)}.live{padding:14px 16px}.live b{font-size:16px}.score p{font-size:18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}.up{opacity:1;transform:none}}
+</style></head><body class="nojs">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap bar"><a class="name" href="#main"><svg viewBox="0 0 26 26" width="26" height="26" aria-hidden="true"><g fill="#00539f"><circle cx="4" cy="4" r="3"/><circle cx="13" cy="4" r="3"/><circle cx="22" cy="4" r="3"/><circle cx="4" cy="13" r="3"/><circle cx="13" cy="13" r="3"/><circle cx="4" cy="22" r="3"/><circle cx="13" cy="22" r="3"/><circle cx="22" cy="22" r="3"/></g><circle cx="22" cy="13" r="4" fill="#f39a1f"/></svg>Zero Silent Errors</a>
+<nav aria-label="Page"><a href="#results">Results</a><a href="#how">How it works</a><a href="#limits">Limits</a></nav>
+<a class="btn fill" href="dashboard.html">Open dashboard</a></div></header>
+
+<main id="main">
+<div class="hero"><div class="wrap">
+<div><h1>Know which answers <em>to trust.</em></h1>
+<p class="lead">Patram 1.5 reads your invoice. We check every field and mark it accept, review or abstain, so a wrong GSTIN doesn’t slip quietly into your books.</p>
+<div class="acts"><a class="btn fill" href="dashboard.html">Open dashboard</a><a class="btn line" href="#how">See how it works</a></div>
+<p class="fine">Built for the Patram Innovision Hackathon, Track 3.</p></div>
+<div class="stage" id="stage">
+<div class="paper"><img src="assets/invoice.webp" width="1240" height="1060" alt="Synthetic GST invoice from Mahalaxmi Pharma Distributors to New Traders and Sons. Ten fields are accepted and the seller GSTIN goes to review."><div class="beam" id="beam"></div><div id="boxes" aria-hidden="true"></div></div>
+<div class="live" aria-hidden="true"><div><small id="fn">Reading the page</small><b id="fv">Patram 1.5</b></div><div class="tally"><strong id="ca">0</strong> accepted<br><strong id="cr">0</strong> for review</div></div>
+<div class="stagefoot"><span>Real Patram reading of a synthetic invoice.</span><button class="replay" id="pause">Pause</button></div>
+</div></div></div>
+
+<section class="proof" id="results"><div class="wrap">
+<div class="score"><div class="big" aria-label="99.86 percent"><span id="count" aria-hidden="true">99.86</span><i aria-hidden="true">%</i></div>
+<p><strong>accuracy on the answers we accept.</strong> One wrong out of 739, on 183 public receipts the project had never used. Accepted answers cover 57.7% of fields. The rest go to a person or are marked unreadable.</p></div>
+<div class="pair">
+<figure class="field"><figcaption><div><h3>Trust Patram’s “high” confidence</h3><span class="n">743 answers accepted</span></div><div class="wrong"><b>132</b>wrong</div></figcaption><canvas id="a" role="img" aria-label="743 dots, 132 of them wrong"></canvas></figure>
+<figure class="field"><figcaption><div><h3>Use our precision policy</h3><span class="n">739 answers accepted</span></div><div class="wrong"><b>1</b>wrong</div></figcaption><canvas id="b" role="img" aria-label="739 dots, 1 of them wrong"></canvas></figure></div>
+<p class="key"><span>One correct accepted answer</span><span class="x">One wrong accepted answer</span></p>
+<p class="note">Of the 132, 124 fill in a field the receipt’s label leaves absent, often by repeating the total as a subtotal. Dot positions carry no meaning. Every rule was frozen before this test.</p>
+<div class="tablebox"><table><thead><tr><th scope="col">1,281 fields, 183 receipts</th><th scope="col">Accepted</th><th scope="col">Coverage</th><th scope="col">Wrong</th><th scope="col">Accuracy on accepted</th></tr></thead><tbody>
+<tr><th scope="row">Accept everything</th><td>1,281</td><td>100%</td><td>162</td><td>87.35%</td></tr>
+<tr><th scope="row">Patram says “high”</th><td>743</td><td>58.0%</td><td>132</td><td>82.23%</td></tr>
+<tr><th scope="row">Second prompt and crop agree</th><td>1,059</td><td>82.7%</td><td>45</td><td>95.75%</td></tr>
+<tr><th scope="row">Ours, balanced</th><td>965</td><td>75.3%</td><td>7</td><td>99.27%</td></tr>
+<tr class="top"><th scope="row">Ours, precision</th><td>739</td><td>57.7%</td><td>1</td><td>99.86%</td></tr></tbody></table></div>
+</div></section>
+
+<section class="how" id="how" data-step="1"><div class="wrap">
+<div class="head up"><h2>Follow one missing letter</h2><p class="sub">On this invoice Patram dropped a Z from the seller’s GSTIN. Here is how the system noticed.</p></div>
+<div class="scenes"><div class="scene" aria-hidden="true">
+<div class="frame f1"><div class="six"><figure style="--i:0"><i></i><figcaption>Extract the fields</figcaption></figure><figure style="--i:1"><i></i><figcaption>Ask as questions</figcaption></figure><figure class="c3" style="--i:2"><i></i><figcaption>Enlarge the top</figcaption></figure><figure class="c4" style="--i:3"><i></i><figcaption>Enlarge the bottom</figcaption></figure><figure class="c5" style="--i:4"><i></i><figcaption>Rate the scan</figcaption></figure><figure class="c6" style="--i:5"><i></i><figcaption>Look for hidden instructions</figcaption></figure></div></div>
+<div class="frame f2" id="chars"></div>
+<div class="frame f3"><ul class="checks">
+<li style="--i:0"><div>First reading has 15 characters<code>32BBWPC5140Z9J</code></div><span class="tag bad">Fails, 14</span></li>
+<li style="--i:1"><div>Crop reading passes the check digit<code>32BBWPC5140Z9ZJ</code></div><span class="tag">Passes</span></li>
+<li style="--i:2"><div>CGST equals SGST<code>29,804.23 = 29,804.23</code></div><span class="tag">Passes</span></li>
+<li style="--i:3"><div>Value, tax and round-off add up<code>2,12,887.38 + 59,608.46 + 0.16 = 2,72,496.00</code></div><span class="tag">Passes</span></li></ul></div>
+<div class="frame f4"><div class="sum"><div><b>10</b>accepted</div><div><b>1</b>for review</div><div><b>0</b>unreadable</div></div><div class="ask"><small>Seller GSTIN. Check it against the page.</small><div class="v">32BBWPC5140Z9<u>Z</u>J</div><span class="go">Confirm</span></div></div>
+</div></div>
+<div id="steps">
+<div class="step on" data-s="1"><h3>Patram reads the page six times</h3><p>It extracts the fields, answers the same questions a second way, and re-reads enlarged crops. It also rates the scan and looks for text that tries to give the AI orders.</p></div>
+<div class="step" data-s="2"><h3>The readings are compared</h3><p>Two readings say 32BBWPC5140Z9J. The enlarged crop sees one more letter. Disagreement is a signal, even when the model sounds sure.</p></div>
+<div class="step" data-s="3"><h3>GST rules test the value</h3><p>A GSTIN has 15 characters and a check digit. The short reading fails and the longer one passes. We never invent a digit to make a number fit.</p></div>
+<div class="step" data-s="4"><h3>Every field gets a decision</h3><p>Ten fields are accepted. The recovered GSTIN goes to a person, with the reason shown. They confirm it in one click, and the invoice can be exported.</p></div>
+</div></div></section>
+
+<section class="try" style="padding-top:20px"><div class="wrap up"><div class="panel"><div><h2>See it decide</h2><p class="sub">Open real saved readings of clear, blurred and tampered pages. Compare the readings, fix what is flagged, and export the result.</p><p style="margin-top:28px"><a class="btn fill" href="dashboard.html">Open dashboard</a></p></div>
+<a class="drop" href="dashboard.html#upload"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 31V9M15 17l9-9 9 9M8 31v7a3 3 0 0 0 3 3h26a3 3 0 0 0 3-3v-7"/></svg><b>Upload an invoice</b><span id="live">Live reading needs a running Patram GPU server. Saved examples work without one.</span></a></div></div></section>
+
+<section class="limits" id="limits"><div class="wrap"><div class="up"><h2>What still slips through</h2><p class="sub">A trust system should be clear about its own mistakes.</p></div>
+<dl class="up"><div><dt>One missed discount</dt><dd>The single wrong answer on the unseen receipts said there was no discount. The label says 9,818.</dd></div>
+<div><dt>14 of 50 hidden instructions</dt><dd>We flagged 36 of 50 pages with planted instructions, with no false alarms on 530 ordinary synthetic pages.</dd></div>
+<div><dt>Heavy blur</dt><dd>Raw accuracy on heavily blurred GST pages falls to 68.5%, so many more fields go to a person.</dd></div>
+<div><dt>Real Indian invoices</dt><dd>Our GST invoices are synthetic and the public receipts are Indonesian. Real invoices with stamps and handwriting are the next test.</dd></div></dl></div></section>
+</main>
+<footer><div class="wrap"><div><p>An independent hackathon project built with Patram 1.5. It is not a BharatGen product.</p><p>Receipts: <a href="https://huggingface.co/datasets/naver-clova-ix/cord-v2">CORD v2</a>, NAVER CLOVA, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The invoice shown is synthetic.</p></div>
+<nav aria-label="Project files"><a href="files/Patram-Track-3.pdf">Two-page write-up</a><a href="files/Patram-Walkthrough.mp4">Video</a><a href="https://github.com/deepakm0003/zero-silent-errors">Code</a></nav></div></footer>
+<div id="tip" role="status"></div>
+<script>
+document.body.classList.remove("nojs");
+const $=i=>document.getElementById(i),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+// saved Patram decisions for gst_0023_clean; box = x,y,w,h on the 1240 x 1060 page
+const F=[["Seller","Mahalaxmi Pharma Distributors & Co.",[64,54,576,46]],["Seller GSTIN","32BBWPC5140Z9ZJ",[136,166,200,30],1],["Invoice number","TI106168",[864,242,104,30]],["Buyer","New Traders & Sons",[64,278,228,32]],["Invoice date","2026-05-05",[864,282,128,30]],["Buyer GSTIN","32CVZCG2156R5ZF",[132,352,194,28]],["Taxable value","2,12,887.38",[1036,766,128,30]],["CGST","29,804.23",[1054,806,110,30]],["SGST","29,804.23",[1054,846,110,30]],["Total","2,72,496.00",[1026,934,138,36]]];
+F.forEach(([n,v,b,w])=>{const x=document.createElement("div"),g=document.createElement("span");x.className="box"+(w?" warn":"")+(b[0]>1000?" left":"");x.style.cssText=`left:${b[0]/12.4}%;top:${b[1]/10.6}%;width:${b[2]/12.4}%;height:${b[3]/10.6}%`;g.className="tag"+(w?" r":"");g.textContent=w?"Review":"Accept";x.append(g);$("boxes").append(x)});
+// Loops by itself: one field at a time, a pause on the outcome, then again. Stops while off screen or paused.
+const seq=[...F,["IGST","Not on this invoice",null]],boxes=[...$("boxes").children];let at=0,timer=0,paused=false,seen=true;
+const say=(n,v)=>{$("fn").textContent=n;$("fv").textContent=v};
+const mark=i=>{const [n,v,b,w]=seq[i];if(b){boxes[i].classList.add("on");$("beam").style.top=(b[1]+b[3])/10.6+"%"}say(w?n+": the readings disagree":n,v);const r=seq.slice(0,i+1).filter(f=>f[3]).length;$("ca").textContent=i+1-r;$("cr").textContent=r;return w};
+function tick(){timer=0;let wait;
+ if(at<seq.length){$("beam").classList.toggle("on",!!seq[at][2]);wait=mark(at)?2200:850;at++}
+ else if(at===seq.length){say("Invoice checked","One field needs a person");wait=3400;at++}
+ else{boxes.forEach(b=>b.classList.remove("on"));$("beam").style.top="0";say("Reading the page","Patram 1.5");$("ca").textContent=$("cr").textContent=0;wait=900;at=0}
+ timer=setTimeout(tick,wait)}
+const sync=()=>{const go=seen&&!paused;if(go&&!timer)timer=setTimeout(tick,500);if(!go){clearTimeout(timer);timer=0}};
+if(calm){seq.forEach((_,i)=>mark(i));say("Invoice checked","One field needs a person");$("pause").hidden=true}
+else{new IntersectionObserver(e=>{seen=e[0].isIntersecting;sync()}).observe($("stage"));$("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"Play":"Pause";sync()}}
+const hd=document.querySelector("header"),stick=()=>hd.classList.toggle("stuck",scrollY>8);addEventListener("scroll",stick,{passive:true});stick();
+const links=[...document.querySelectorAll(".bar nav a")],no=new IntersectionObserver(es=>es.forEach(e=>{const a=links.find(l=>l.hash==="#"+e.target.id);e.isIntersecting?a.setAttribute("aria-current","true"):a.removeAttribute("aria-current")}),{rootMargin:"-45% 0px -54% 0px"});links.forEach(l=>no.observe(document.querySelector(l.hash)));
+
+for(const [n,v] of [["First reading","32BBWPC5140Z9 J"],["Second prompt","32BBWPC5140Z9 J"],["Enlarged crop","32BBWPC5140Z9ZJ"]]){const r=document.createElement("div");r.className="row";r.innerHTML=`<small>${n}</small><div class="chars">${[...v].map((c,i)=>`<b class="${i==13?(c==" "?"gap":"hit"):""}">${c==" "?"?":c}</b>`).join("")}</div>`;$("chars").append(r)}
+$("chars").insertAdjacentHTML("beforeend",'<p class="verdict">Readings disagree at character 14.</p>');
+
+// 132 errors by field and kind, counted from the saved replies
+const kinds=[["subtotal",47,1],["cash",33,1],["service",26,1],["tax",9,1],["discount",7,1],["change",1,1],["total",1,1],["cash",3,0],["tax",2,0],["total",1,0],["subtotal",1,0],["service",1,0]];
+const why=kinds.flatMap(([f,n,a])=>Array(n).fill(a?`Wrong ${f}: filled in, but the label says absent`:`Wrong ${f}: a different value from the label`));
+function field(id,n,errs){const c=$(id),x=c.getContext("2d");let seed=n*7919;const rnd=()=>(seed=seed*16807%2147483647)/2147483647,bad=new Map();for(let i=0;i<6;i++)rnd();
+ const e=[...errs];while(e.length){const p=Math.floor(rnd()*n);if(!bad.has(p))bad.set(p,e.pop())}
+ let W,P,C,done=0;const size=()=>{W=c.clientWidth;C=W<420?28:38;P=W/C;const H=Math.ceil(n/C)*P,d=devicePixelRatio||1;c.width=W*d;c.height=H*d;c.style.height=H+"px";x.setTransform(d,0,0,d,0,0)};
+ const draw=t=>{x.clearRect(0,0,W,c.height);for(let i=0;i<n;i++){const col=i%C,row=i/C|0,a=Math.min(1,Math.max(0,(t-(col+row)*14)/260));if(!a)continue;const b=bad.has(i),r=b?Math.min(1,Math.max(0,(t-1150-(i*37%500))/320)):0;
+  x.beginPath();x.fillStyle=r>0?"#c8321f":"#5b96cf";x.arc((col+.5)*P,(row+.5)*P,P*(.31*a+(r>0?.13*Math.sin(Math.min(1,r)*Math.PI*.72):0)),0,7);x.fill()}};
+ size();draw(calm?9e3:0);if(calm)done=1;
+ addEventListener("resize",()=>{size();draw(done?9e3:0)});
+ c.onpointermove=v=>{const b=c.getBoundingClientRect();let best;for(const i of bad.keys()){const q=Math.hypot((i%C+.5)*P-(v.clientX-b.left),((i/C|0)+.5)*P-(v.clientY-b.top));if(q<P*1.1&&(!best||q<best[0]))best=[q,i]}
+  const t=$("tip");if(best&&done){t.textContent=bad.get(best[1]);t.style.left=Math.min(innerWidth-245,v.clientX+14)+"px";t.style.top=v.clientY+16+"px";t.style.opacity=1}else t.style.opacity=0};c.onpointerleave=()=>$("tip").style.opacity=0;
+ return()=>{if(done)return;const s=performance.now();(function f(){const t=performance.now()-s;draw(t);t<2300?requestAnimationFrame(f):(done=1,draw(9e3))})()}}
+const goA=field("a",743,why),goB=field("b",739,["Wrong discount: said absent, but the label says 9,818"]);
+const once=(el,fn,o=.25)=>new IntersectionObserver((e,s)=>{if(e.some(x=>x.isIntersecting)){fn();s.disconnect()}},{threshold:o}).observe(el);
+once($("a"),goA);once($("b"),goB);
+once($("count"),()=>{if(calm)return;const s=performance.now();(function f(){const t=Math.min(1,(performance.now()-s)/1300);$("count").textContent=(82.23+(99.86-82.23)*(1-(1-t)**4)).toFixed(2);if(t<1)requestAnimationFrame(f)})()});
+document.querySelectorAll(".up").forEach(e=>once(e,()=>e.classList.add("in"),.12));
+const steps=[...document.querySelectorAll(".step")],so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){$("how").dataset.step=e.target.dataset.s;steps.forEach(s=>s.classList.toggle("on",s===e.target))}}),{rootMargin:matchMedia("(max-width:960px)").matches?"-70% 0px -29% 0px":"-50% 0px -49% 0px"});steps.forEach(s=>so.observe(s));
+fetch("api/info").then(r=>r.ok?r.json():null).then(i=>{if(i?.live)$("live").textContent="PNG or JPG, up to 20 MB. Use synthetic or permitted documents only."}).catch(()=>{});
+</script></body></html>

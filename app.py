@@ -23,6 +23,12 @@ from zse.scan import scan_file
 
 HERE = Path(__file__).resolve().parent
 MAX_UPLOAD = 20 * 1024 * 1024
+# The only files served by path. Requests are looked up here and never turned into paths.
+PAGES = {"/": HERE/"web/landing.html", "/index.html": HERE/"web/landing.html", "/dashboard.html": HERE/"web/index.html",
+         "/assets/invoice.webp": HERE/"web/assets/invoice.webp",
+         "/files/Patram-Track-3.pdf": HERE/"submission/Patram-Track-3.pdf",
+         "/files/Patram-Walkthrough.mp4": HERE/"submission/Patram-Walkthrough.mp4"}
+TYPES = {".html": "text/html; charset=utf-8", ".webp": "image/webp", ".pdf": "application/pdf", ".mp4": "video/mp4"}
 
 
 def condition(rec):
@@ -75,8 +81,8 @@ def handler(demo):
         def do_GET(self):
             u = urlparse(self.path)
             doc_id = parse_qs(u.query).get("id", [""])[0]
-            if u.path == "/":
-                return self.send((HERE / "web" / "index.html").read_bytes(), "text/html; charset=utf-8")
+            if u.path in PAGES:
+                return self.send(PAGES[u.path].read_bytes(), TYPES[PAGES[u.path].suffix])
             if u.path == "/api/info":
                 return self.send(demo.info())
             if u.path in ("/api/doc", "/image") and doc_id in demo.recs:  # ids are looked up, never used as paths
@@ -114,7 +120,7 @@ def main():
     demo = Demo(a.data, a.runs, a.gate, a.live)
     if demo.mock:
         print("WARNING: mock replies. The page shows a banner; do not record this as a result.")
-    print(f"{len(demo.recs)} held-out invoices. Open http://localhost:{a.port}", flush=True)
+    print(f"{len(demo.recs)} held-out documents. Open http://localhost:{a.port}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", a.port), handler(demo)).serve_forever()
 
 

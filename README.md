@@ -86,6 +86,8 @@ python app.py --runs runs/kaggle_v1/runs/gst_synth_0of2.jsonl runs/kaggle_v1/run
 
 For the full CORD image viewer, run `python -m benchmarks.cord --out data/cord --train-files 1`, then `python app.py --data data/cord --runs runs/kaggle_v1/runs/cord_0of2.jsonl runs/kaggle_v1/runs/cord_1of2.jsonl --gate runs/kaggle_v1/validated/cord.joblib`. With both datasets present, `python -m scripts.showcase` rebuilds the self-contained demo. Only load model files you built yourself.
 
+**Website.** `python -m scripts.build_site` writes a static copy to `site/`: the landing page, the dashboard with nine saved Patram readings, the write-up and the video. It needs no GPU, so any static host can serve it. Uploading a new invoice needs `app.py` with `--live` and a running Patram server.
+
 The replay includes derived labels, and the demo displays selected original receipt images from [CORD v2, NAVER CLOVA](https://huggingface.co/datasets/naver-clova-ix/cord-v2), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected seven fields and mapped splits for scoring. The invoice images are synthetic. Model weights and credentials are excluded.
 
 ## Collect new replies and compare the original baselines
@@ -147,7 +149,7 @@ Testing without a GPU: `--backend mock` writes **fake** replies. `evaluate.py` t
 zse/          schema, GST rules, parsing, prompts, Patram clients, features, gate, metrics
 data_gen/     synthetic invoice generator and stress transforms
 scripts/      run_patram.py (cache model replies), read_invoice.py (one image), smoke_test.py
-app.py, web/  demo
+app.py, web/  landing page and dashboard
 notebooks/    Kaggle GPU run
 evaluate.py   one command that prints every table and saves the risk-coverage plot
 tests/        unit tests
