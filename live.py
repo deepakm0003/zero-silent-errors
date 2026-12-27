@@ -1,0 +1,179 @@
+"""Read uploaded documents with the frozen Patram pipeline, one page at a time, and report progress.
+
+Uploads stay in memory, are never written to disk, and are dropped after an hour.
+"""
+import hashlib
+import io
+import json
+import queue
+import secrets
+import threading
+import time
+from pathlib import Path
+from zipfile import ZipFile
+
+from PIL import Image, ImageOps
+
+from zse.client import MAX_SIDE, HFClient, VLLMClient, load_image
+from zse.pipeline import PROMPT_IDS, Gate, read_document
+from zse.prompts import prompts_for
+
+HERE = Path(__file__).resolve().parent
+SCHEMAS = {"gst": "gst_synth", "cord": "cord"}
+SAMPLES = ("gst_0023_clean", "gst_0022_clean__blur_heavy", "gst_0079_doc_error")
+MAX_PAGES, MAX_WAITING, KEEP_SECONDS = 5, 20, 3600
+Image.MAX_IMAGE_PIXELS = 60_000_000
+
+
+class Refused(ValueError):
+    """The message is written for the person who uploaded the file."""
+
+
+def open_pages(raw):
+    """A PNG or JPG, or a PDF of up to five pages, as upright RGB images."""
+    if raw[:5] == b"%PDF-":
+        import pypdfium2
+        try:
+            pdf = pypdfium2.PdfDocument(raw)
+            count = len(pdf)
+        except pypdfium2.PdfiumError:
+            raise Refused("This PDF could not be opened. It may be locked or damaged.")
+        if not 0 < count <= MAX_PAGES:
+            raise Refused(f"This PDF has {count} pages. The limit is {MAX_PAGES}.")
+        return [p.render(scale=MAX_SIDE/max(p.get_size())).to_pil().convert("RGB") for p in pdf]
+    try:
+        im = Image.open(io.BytesIO(raw), formats=("PNG", "JPEG"))
+        if im.width*im.height > Image.MAX_IMAGE_PIXELS:
+            raise Refused("This image is too large. Use one under 60 megapixels.")
+        im = ImageOps.exif_transpose(im)
+        if im.mode in ("RGBA", "LA", "PA") or "transparency" in im.info:
+            im = im.convert("RGBA")
+            im = Image.alpha_composite(Image.new("RGBA", im.size, "white"), im)
+        im = im.convert("RGB")
+    except Refused:
+        raise
+    except Exception:
+        raise Refused("This file could not be opened. Use a PNG, JPG or PDF.")
+    if min(im.size) < 300:
+        raise Refused("This image is too small to read. Use one at least 300 pixels wide and tall.")
+    return [im]
+
+
+def same_model(path):
+    """The setup behind the published results: 4-bit text decoder, FP16 elsewhere, one GPU."""
+    return HFClient(path, four_bit=True, dtype_name="float16")
+
+
+class SavedClient:
+    """Real Patram replies saved for the sample invoices. Lets the page run without a GPU; reads nothing new."""
+
+    def __init__(self):
+        self.replies, self.now = {}, None
+        self.ids = {text: name for name, text in prompts_for("gst").items()}
+        by_doc = {s: {} for s in SAMPLES}
+        with ZipFile(HERE/"submission/Patram-Replay.zip") as z:
+            for name in ("runs/gst_synth_0of2.jsonl", "runs/gst_synth_1of2.jsonl"):
+                for r in map(json.loads, z.read(name).decode("utf8").splitlines()):
+                    if r["doc_id"] in by_doc:
+                        by_doc[r["doc_id"]][r["prompt_id"]] = r
+        for s, r in by_doc.items():
+            self.replies[self.key(load_image(HERE/f"data/gst_synth/images/{s}.png"))] = r
+
+    @staticmethod
+    def key(im):
+        return hashlib.sha256(im.tobytes()).hexdigest()
+
+    def chat(self, img, prompt, max_tokens=0, temperature=0.0):
+        name = self.ids.get(prompt)
+        if name == PROMPT_IDS[0]:
+            self.now = self.replies.get(self.key(img))
+        if name is None or self.now is None:
+            raise Refused("No GPU is connected to this copy, so it can only read the sample invoices.")
+        return self.now[name]
+
+
+class Reader:
+    """One worker thread owns the model. Everything else only touches the job records."""
+
+    def __init__(self, make_client, gates, source, workers=1):
+        self.gates = {s: Gate.load(Path(gates)/f"{n}.joblib") for s, n in SCHEMAS.items()}
+        if any(g.info.get("mock") for g in self.gates.values()):
+            raise ValueError("Refusing to read uploads with a gate fitted on simulated replies")
+        self.make_client, self.source, self.workers = make_client, source, workers
+        self.state, self.jobs, self.waiting, self.lock = "loading", {}, queue.Queue(), threading.Lock()
+        threading.Thread(target=self.run, daemon=True).start()
+
+    def info(self):
+        return {"state": self.state, "source": self.source, "pages": MAX_PAGES}
+
+    def submit(self, raw, schema, name="document"):
+        if schema not in self.gates:
+            raise Refused("Choose GST invoice or receipt.")
+        with self.lock:
+            for k in [k for k, j in self.jobs.items() if time.time()-j["made"] > KEEP_SECONDS]:
+                del self.jobs[k]
+            if sum(j["state"] in ("queued", "reading") for j in self.jobs.values()) >= MAX_WAITING:
+                raise Refused("The reader is busy. Try again in a few minutes.")
+            key = secrets.token_urlsafe(16)
+            self.jobs[key] = dict(id=key, name=name[:120], schema=schema, state="queued", done=0, total=len(PROMPT_IDS),
+                                  pages=[], error="", made=time.time(), raw=raw, images=[])
+        self.waiting.put(key)
+        return self.view(key)
+
+    def view(self, key):
+        j = self.jobs.get(key)
+        if not j:
+            return None
+        ahead = sum(o["state"] in ("queued", "reading") and o["made"] < j["made"] for o in list(self.jobs.values()))
+        return {k: v for k, v in j.items() if k not in ("raw", "images", "made")} | {
+            "ahead": ahead if j["state"] == "queued" else 0, "source": self.source}
+
+    def page(self, key, n):
+        j = self.jobs.get(key)
+        return j["images"][n] if j and 0 <= n < len(j["images"]) else None
+
+    def run(self):
+        try:
+            client = self.make_client()
+            self.state = "ready"
+        except Exception as e:
+            self.state = "failed"
+            print(f"model did not load: {type(e).__name__}: {e}", flush=True)
+            return
+        while True:
+            j = self.jobs.get(self.waiting.get())
+            if j:
+                self.read(j, client)
+
+    def read(self, j, client):
+        class Counted:
+            def chat(self, *a, **k):
+                r = client.chat(*a, **k)
+                j["done"] += 1
+                return r
+        j["state"] = "reading"
+        try:
+            pages = open_pages(j.pop("raw"))
+            j["total"] = len(PROMPT_IDS)*len(pages)
+            for im in pages:
+                buf = io.BytesIO()
+                load_image(im).save(buf, "JPEG", quality=88)
+                j["images"].append(buf.getvalue())
+            for n, im in enumerate(pages, 1):
+                start = time.time()
+                out = read_document(im, Counted(), self.gates[j["schema"]], j["schema"], j["name"], self.workers)
+                j["pages"].append(out | {"page": n, "seconds": round(time.time()-start, 1)})
+            j["state"] = "done"
+        except Refused as e:
+            j.update(state="failed", error=str(e))
+        except Exception as e:
+            print(f"upload failed: {type(e).__name__}: {e}", flush=True)
+            j.update(state="failed", error="Patram could not finish this file. Try again.")
+
+
+def reader_for(gates, live="", model="", saved=False):
+    if model:
+        return Reader(lambda: same_model(model), gates, "Patram 1.5-7B, 4-bit, on this server")
+    if live:
+        return Reader(lambda: VLLMClient(live), gates, "Patram 1.5-7B on a vLLM server", workers=len(PROMPT_IDS))
+    return Reader(SavedClient, gates, "Saved Patram replies") if saved else None
