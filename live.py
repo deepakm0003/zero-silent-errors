@@ -40,7 +40,10 @@ def open_pages(raw):
             raise Refused("This PDF could not be opened. It may be locked or damaged.")
         if not 0 < count <= MAX_PAGES:
             raise Refused(f"This PDF has {count} pages. The limit is {MAX_PAGES}.")
-        return [p.render(scale=MAX_SIDE/max(p.get_size())).to_pil().convert("RGB") for p in pdf]
+        try:
+            return [p.render(scale=MAX_SIDE/max(p.get_size())).to_pil().convert("RGB") for p in pdf]
+        finally:
+            pdf.close()
     try:
         im = Image.open(io.BytesIO(raw), formats=("PNG", "JPEG"))
         if im.width*im.height > Image.MAX_IMAGE_PIXELS:
