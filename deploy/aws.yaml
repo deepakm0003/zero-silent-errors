@@ -1,0 +1,143 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Zero Silent Errors with live reading. One NVIDIA T4 server, the GPU type behind the published results,
+  behind CloudFront for HTTPS. It is billed while it runs and shuts itself down after AutoStopHours.
+
+Parameters:
+  VpcId: {Type: "AWS::EC2::VPC::Id"}
+  SubnetId: {Type: "AWS::EC2::Subnet::Id", Description: A public subnet}
+  CloudFrontPrefixList: {Type: String, Description: "ID of com.amazonaws.global.cloudfront.origin-facing in this Region"}
+  TokenParameter: {Type: String, Default: /patram/hf-token, Description: SecureString holding a read-only Hugging Face token}
+  Repository: {Type: String, Default: "https://github.com/deepakm0003/zero-silent-errors.git"}
+  AutoStopHours: {Type: Number, Default: 24, MinValue: 1, MaxValue: 168, Description: Hours from each start until the server shuts down}
+  InstanceType: {Type: String, Default: g4dn.xlarge, AllowedValues: [g4dn.xlarge, g4dn.2xlarge]}
+  Ami:
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/deeplearning/ami/x86_64/base-oss-nvidia-driver-gpu-ubuntu-22.04/latest/ami-id
+
+Resources:
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{Effect: Allow, Principal: {Service: ec2.amazonaws.com}, Action: "sts:AssumeRole"}]
+      ManagedPolicyArns: [!Sub "arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore"]
+      Policies:
+        - PolicyName: read-token
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: ssm:GetParameter
+                Resource: !Sub "arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter${TokenParameter}"
+  Profile:
+    Type: AWS::IAM::InstanceProfile
+    Properties: {Roles: [!Ref Role]}
+
+  # No SSH. Only CloudFront can reach the app; administration goes through Session Manager.
+  Firewall:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: CloudFront to the app
+      VpcId: !Ref VpcId
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 8080, ToPort: 8080, SourcePrefixListId: !Ref CloudFrontPrefixList, Description: CloudFront}
+
+  Address:
+    Type: AWS::EC2::EIP
+    Properties: {Domain: vpc}
+  AddressLink:
+    Type: AWS::EC2::EIPAssociation
+    Properties: {AllocationId: !GetAtt Address.AllocationId, InstanceId: !Ref Server}
+
+  Server:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref Ami
+      InstanceType: !Ref InstanceType
+      SubnetId: !Ref SubnetId
+      SecurityGroupIds: [!Ref Firewall]
+      IamInstanceProfile: !Ref Profile
+      InstanceInitiatedShutdownBehavior: stop
+      MetadataOptions: {HttpTokens: required, HttpEndpoint: enabled}
+      BlockDeviceMappings:
+        - {DeviceName: /dev/sda1, Ebs: {VolumeSize: 100, VolumeType: gp3, Encrypted: true, DeleteOnTermination: true}}
+      Tags: [{Key: Name, Value: patram-zero-silent-errors}]
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euo pipefail
+          # The cost limit comes first, so it holds even if a later step fails. It restarts with the server.
+          cat > /etc/systemd/system/autostop.service <<'UNIT'
+          [Service]
+          Type=oneshot
+          ExecStart=/sbin/shutdown -h now
+          UNIT
+          cat > /etc/systemd/system/autostop.timer <<'UNIT'
+          [Timer]
+          OnBootSec=${AutoStopHours}h
+          [Install]
+          WantedBy=timers.target
+          UNIT
+          systemctl daemon-reload && systemctl enable --now autostop.timer
+          fallocate -l 16G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+          echo '/swapfile none swap sw 0 0' >> /etc/fstab
+          install -d -o ubuntu -g ubuntu /opt/zse
+          cat > /tmp/setup.sh <<'SETUP'
+          set -euo pipefail
+          cd /opt/zse
+          git clone --depth 1 ${Repository} app
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          ~/.local/bin/uv venv --python 3.11 venv
+          ~/.local/bin/uv pip install --python venv/bin/python -r app/requirements-replay.txt -r app/deploy/requirements-gpu.txt
+          cd app
+          # Rebuild the frozen gates and stop here unless every released decision matches.
+          OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 ../venv/bin/python -m scripts.reproduce --save models/frozen
+          export HF_TOKEN=$(aws ssm get-parameter --region ${AWS::Region} --name ${TokenParameter} --with-decryption --query Parameter.Value --output text)
+          ../venv/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download('bharatgenai/Patram1.5-7B', local_dir='/opt/zse/patram')"
+          SETUP
+          sudo -u ubuntu -H bash /tmp/setup.sh
+          cat > /etc/systemd/system/patram.service <<'UNIT'
+          [Unit]
+          After=network-online.target
+          [Service]
+          User=ubuntu
+          WorkingDirectory=/opt/zse/app
+          Environment=PYTHONUNBUFFERED=1 OMP_NUM_THREADS=2 HF_HUB_OFFLINE=1
+          ExecStart=/opt/zse/venv/bin/python app.py --model /opt/zse/patram --host 0.0.0.0 --port 8080
+          Restart=always
+          RestartSec=10
+          [Install]
+          WantedBy=multi-user.target
+          UNIT
+          systemctl daemon-reload && systemctl enable --now patram
+
+  Site:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: Zero Silent Errors
+        HttpVersion: http2and3
+        Origins:
+          - Id: server
+            DomainName: !Sub
+              - "ec2-${Dashed}.${Zone}.amazonaws.com"
+              - Dashed: !Join ["-", !Split [".", !Ref Address]]
+                Zone: !If [Virginia, compute-1, !Sub "${AWS::Region}.compute"]
+            CustomOriginConfig: {OriginProtocolPolicy: http-only, HTTPPort: 8080, OriginReadTimeout: 60}
+        DefaultCacheBehavior:
+          TargetOriginId: server
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD, OPTIONS, PUT, PATCH, POST, DELETE]
+          Compress: true
+          CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad          # CachingDisabled
+          OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac  # AllViewerExceptHostHeader
+
+Conditions:
+  Virginia: !Equals [!Ref "AWS::Region", us-east-1]
+
+Outputs:
+  Website: {Value: !Sub "https://${Site.DomainName}"}
+  ServerId: {Value: !Ref Server, Description: Start or stop this instance to control the cost}

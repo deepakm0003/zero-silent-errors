@@ -1,0 +1,7 @@
+# The 4-bit Transformers setup behind the published results
+torch==2.10.0
+torchvision
+transformers==4.57.6
+accelerate
+einops
+bitsandbytes
