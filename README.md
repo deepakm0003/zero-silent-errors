@@ -23,9 +23,23 @@ Of those 132, 124 fill in a field the receipt's label leaves absent, often by re
 
 ---
 
-**Quick start** • Download [Patram-Demo.html](submission/Patram-Demo.html) and open it in a browser. Compare the GSTIN readings, confirm the correction and inspect the exported CSV. The final receipt demonstrates an accepted mistake.
+## For judges
 
-[Two-page report](submission/Patram-Track-3.pdf) · [Captioned video](submission/Patram-Walkthrough.mp4) · [All results](WRITEUP.md)
+| To | Do this | Needs |
+|---|---|---|
+| Check the 99.86% | `python -m scripts.reproduce_fresh` | Any computer |
+| Check the GST and CORD test sets | `python -m scripts.reproduce` | Any computer |
+| **Read your own documents** | Import [Try-Your-Documents.ipynb](notebooks/Try-Your-Documents.ipynb) into Kaggle, or run `python -m scripts.read_files my_folder --model ./Patram1.5-7B` | 16 GB NVIDIA GPU |
+| Use the website | `python app.py --saved`, then open the address it prints | Any computer, sample invoices only |
+| See where it fails | [What still slips through](submission/Patram-Track-3.pdf), page 2, and the [full write-up](WRITEUP.md) | |
+
+The system extracts 11 fields from Indian GST invoices or 7 amounts from shop receipts. Other document types are outside what we tested.
+
+[Two-page report](submission/Patram-Track-3.pdf) · [Video](submission/Patram-Walkthrough.mp4) · [All results](WRITEUP.md) · [Offline demo in one HTML file](submission/Patram-Demo.html)
+
+## Who this is for
+
+A purchase clerk typing supplier invoices into the accounts. If a GSTIN or amount goes in wrong, the entry stops matching the supplier's GST return and someone has to trace it later. Checking every field by hand avoids that but saves no time. Here the clerk checks only the fields the system could not confirm, and sees why each one was held.
 
 On our synthetic GST invoices, grouped cross-validation cut silent errors from 48 to 18, while coverage fell from 89.9% to 84.9%.
 
@@ -94,7 +108,7 @@ python app.py --saved                              # no GPU: reads three sample 
 python app.py --model ./Patram1.5-7B               # GPU: reads any upload with the same 4-bit setup as the results
 ```
 
-`python -m scripts.build_site` writes a static copy to `site/` for any static host; uploads need `app.py`. `deploy/aws.yaml` sets up one T4 server on AWS with HTTPS and an automatic shutdown.
+Before `--model`, install `deploy/requirements-gpu.txt` as well. `python -m scripts.build_site` writes a static copy to `site/` for any static host; uploads need `app.py`. `deploy/aws.yaml` sets up one T4 server on AWS with HTTPS and an automatic shutdown.
 
 The replay includes derived labels, and the demo displays selected original receipt images from [CORD v2, NAVER CLOVA](https://huggingface.co/datasets/naver-clova-ix/cord-v2), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected seven fields and mapped splits for scoring. The invoice images are synthetic. Model weights and credentials are excluded.
 
