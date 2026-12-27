@@ -27,10 +27,13 @@ def test_dashboard_overview_matches_released_decisions():
     hidden = {r["doc_id"] for r in rows if r["variant"] == "injection"}
     trap = hidden | {r["doc_id"] for r in rows if r["variant"] == "doc_error"}
     fine = {r["doc_id"] for r in rows} - misread - trap
-    assert f"{len(through)} of {len(held)} GST invoices needed no check. The other {len(held)-len(through)} were" in page
+    assert f"{len(through)} of {len(held)} GST invoices needed no check, including" in page and f"The other {len(held)-len(through)} were" in page
     assert f"None of the {len(accepted):,} accepted GST fields was wrong" in page and all(r["correct"] for r in accepted)
-    assert f"<b>{len(fine & through)/len(fine):.0%}</b><strong>of invoices with nothing wrong needed no check" in page
-    assert f"{len(fine & through)} of {len(fine)} synthetic GST invoices" in page
+    assert f"including {len(fine & through)} of the {len(fine)} with nothing wrong" in page
+    readable = [r for r in rows if r["doc_id"] not in trap and r["stress"] not in ("skew", "low_res", "blur_heavy")]
+    auto = sum(r["status"] == "accept" for r in readable)
+    assert f"<b>{auto/len(readable):.0%}</b><strong>of fields on readable invoices needed no check" in page
+    assert f"{auto} of {len(readable)}, on {len({r['doc_id'] for r in readable})} synthetic GST invoices" in page
     assert f"<b>{len(misread - through)} of {len(misread)}</b><strong>invoices with a misread value were held" in page
     assert "Three with hidden instructions got past" in page and len(trap & through) == len(hidden & through) == 3
 
