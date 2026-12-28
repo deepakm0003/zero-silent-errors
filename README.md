@@ -43,6 +43,19 @@ Of those 132, 124 fill in a field the receipt's label leaves absent, often by re
 
 Patram does all the reading. Code compares its answers and checks them, and a frozen scorer decides which fields can go through. [How each step works](docs/architecture.md) · [When a field is accepted](docs/decision-policy.md)
 
+## Screens
+
+<table>
+<tr>
+<td align="center"><a href="docs/images/home.webp"><img src="docs/images/home.webp" width="380" alt="Landing page with an invoice being checked field by field"></a><br>Home</td>
+<td align="center"><a href="docs/images/upload.webp"><img src="docs/images/upload.webp" width="380" alt="Upload page: ten fields accepted and one GSTIN to check"></a><br>Upload: one field to check, not eleven</td>
+</tr>
+<tr>
+<td align="center"><a href="docs/images/dashboard.webp"><img src="docs/images/dashboard.webp" width="380" alt="Dashboard with the main results and a chart of fields to check"></a><br>Dashboard</td>
+<td align="center"><a href="docs/images/pdf-report.webp"><img src="docs/images/pdf-report.webp" height="238" alt="PDF report with each field's value and status"></a><br>PDF report</td>
+</tr>
+</table>
+
 ## For judges
 
 | To | Do this | Needs |
