@@ -5,6 +5,8 @@ Look around without a GPU. The upload page reads three sample invoices from save
     python app.py --saved
 Read any upload on a GPU, with the 4-bit setup behind the published results:
     python app.py --model ./Patram1.5-7B
+Read any upload without a GPU, in minutes a page, on a machine with 32 GB of memory or more:
+    python app.py --model ./Patram1.5-7B --cpu
 Replay cached replies in the dashboard:
     python app.py --runs runs/gst_synth.jsonl --gate models/gate_gst.joblib
 
@@ -138,13 +140,16 @@ def main():
     source.add_argument("--model", default="", help="Patram folder: read uploads on this machine's GPU")
     source.add_argument("--live", default="", help="URL of a running Patram vLLM server, to read uploads")
     source.add_argument("--saved", action="store_true", help="no GPU: read only the sample invoices, from saved replies")
+    ap.add_argument("--cpu", action="store_true", help="with --model: run on the processor. Slow, and not the setup behind the published results")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8501)
     a = ap.parse_args()
+    if a.cpu and not a.model:
+        ap.error("--cpu needs --model")
     demo = Demo(a.data, a.runs, a.gate) if a.runs else None
     if demo and demo.mock:
         print("WARNING: mock replies. The page shows a banner; do not record this as a result.")
-    reader = reader_for(a.gates, a.live, a.model, a.saved)
+    reader = reader_for(a.gates, a.live, a.model, a.saved, a.cpu)
     print(f"Open http://localhost:{a.port}", flush=True)
     ThreadingHTTPServer((a.host, a.port), handler(demo, reader)).serve_forever()
 

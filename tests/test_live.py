@@ -100,7 +100,7 @@ def test_report_uses_server_decisions_and_marks_a_persons_answers():
     r = live.Reader.__new__(live.Reader)
     r.source = "test"
     field = lambda n, v, s: dict(field=n, value=v, status=s, reasons=["Check <b>this</b> & that."])  # noqa: E731
-    r.jobs = {"k": dict(name="a & b <c>.png", schema="gst", images=[png(format="JPEG")], pages=[
+    r.jobs = {"k": dict(name="a & b <c>.png", schema="gst", source="test", images=[png(format="JPEG")], pages=[
         dict(fields=[field("total", 272496.0, "accept"), field("cgst", 5, "review"), field("sgst", None, "review")])])}
     pdf = pypdfium2.PdfDocument(r.report([{"id": "k", "answers": {"0.cgst": "7"}}]))
     text = pdf[0].get_textpage().get_text_range()
@@ -122,3 +122,24 @@ def test_read_files_saves_every_format(tmp_path):
                        cwd=live.HERE, capture_output=True, text=True, encoding="utf8", env={**__import__("os").environ, "PYTHONIOENCODING": "utf8"})
     assert r.returncode == 1 and "NOT READ" in r.stdout and "10 of 11 fields accepted" in r.stdout
     assert sorted(p.name for p in (tmp_path/"out").iterdir()) == ["report.pdf", "results.csv", "results.json"]
+
+
+def test_without_a_gpu_samples_skip_the_slow_line(monkeypatch):
+    """A slow new file must not hold up the samples, and every result names what read it."""
+    import threading
+    go = threading.Event()
+    monkeypatch.setattr(live.Gate, "load", staticmethod(lambda p: type("G", (), {"info": {}})()))
+    monkeypatch.setattr(live, "SavedClient", lambda: "saved")
+    monkeypatch.setattr(live, "read_document", lambda im, client, *a: go.wait(20) and {"fields": []} if a[2] != "sample" else {"fields": []})
+    r = live.Reader(lambda: "slow", "unused", "no GPU", slow=True)
+    new = r.submit(png(), "gst", "new")["id"]
+    raw = (live.HERE/f"data/gst_synth/images/{live.SAMPLES[0]}.png").read_bytes()
+    sample = wait(r, r.submit(raw, "gst", "sample")["id"])
+    assert sample["state"] == "done" and sample["source"] == "Saved Patram replies" and not sample["slow"]
+    assert r.view(new)["state"] in ("queued", "reading") and r.view(new)["slow"]
+    r.jobs[new]["made"] -= 2*live.KEEP_SECONDS  # a long wait is not a reason to drop it
+    r.submit(png(), "gst", "later")
+    go.set()
+    done = wait(r, new)
+    assert done["state"] == "done" and done["source"] == "no GPU"
+    assert r.info()["minutes"] == 1 and r.info()["pages"] == live.SLOW_PAGES
