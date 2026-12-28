@@ -8,13 +8,11 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-MARK = "const saved="
 
 
 def dashboard():
-    """The dashboard with the nine saved examples from the submitted offline demo inside it."""
-    demo = (ROOT/"submission/Patram-Demo.html").read_text(encoding="utf8")
-    docs, _ = json.JSONDecoder().raw_decode(demo[demo.index(MARK)+len(MARK):])
+    """The dashboard with its nine saved Patram readings inside it."""
+    docs = json.loads((ROOT/"web/examples.json").read_text(encoding="utf8"))
     page = (ROOT/"web/index.html").read_text(encoding="utf8")
     assert page.count("/*REPLAY*/null") == 1
     return page.replace("/*REPLAY*/null", json.dumps(docs).replace("<", r"\u003c"))

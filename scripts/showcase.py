@@ -1,4 +1,4 @@
-"""Package real, selected test decisions and their source images as an offline HTML demo."""
+"""Save the dashboard's examples: real, selected test decisions with their source images."""
 import base64
 import json
 import mimetypes
@@ -25,7 +25,7 @@ CASES = {
 }
 
 
-def build(root=Path("runs/kaggle_v1"), out=Path("submission")):
+def build(root=Path("runs/kaggle_v1"), out=Path("web/examples.json")):
     docs = {}
     for dataset, cases in CASES.items():
         model = Demo(Path("data")/dataset, sorted((root/"runs").glob(dataset+"_*.jsonl")),
@@ -37,10 +37,7 @@ def build(root=Path("runs/kaggle_v1"), out=Path("submission")):
             img = model.data/model.recs[key]["image"]
             data = base64.b64encode(img.read_bytes()).decode()
             docs[key] = dict(d, title=title, src=f"data:{mimetypes.guess_type(img.name)[0]};base64,{data}")
-    page = Path("web/index.html").read_text(encoding="utf8")
-    out.mkdir(exist_ok=True)
-    page = page.replace("/*REPLAY*/null", json.dumps(docs).replace("<", r"\u003c"))
-    (out/"Patram-Demo.html").write_text(page, encoding="utf8")
+    out.write_text(json.dumps(docs), encoding="utf8")
 
 
 if __name__ == "__main__":
