@@ -37,6 +37,12 @@ Of those 132, 124 fill in a field the receipt's label leaves absent, often by re
 
 ---
 
+## System design
+
+![A document is read six times by Patram 1.5. The readings are compared and checked by code, and a scorer marks each field accept, review or abstain](docs/images/system-design.svg)
+
+Patram does all the reading. Code compares its answers and checks them, and a frozen scorer decides which fields can go through. [How each step works](docs/architecture.md) · [When a field is accepted](docs/decision-policy.md)
+
 ## For judges
 
 | To | Do this | Needs |
