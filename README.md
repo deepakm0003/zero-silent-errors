@@ -1,6 +1,19 @@
 # Zero Silent Errors: trust-gated GST invoice extraction with Patram 1.5
 
-Patram Innovision Hackathon by BharatGen, **Track 3: Zero silent errors**.
+**Patram 1.5 reads the invoice, code checks every field, and a person sees only the doubtful ones.** Patram Innovision Hackathon by BharatGen, Track 3: Zero silent errors. Live on AWS: **https://dgfentrfl82s5.cloudfront.net**
+
+**Deepak Meena · IIIT Delhi**
+
+| | |
+|---|---|
+| **Live demo** | **https://dgfentrfl82s5.cloudfront.net** (hosted on AWS; sample invoices open right away) |
+| **Demo video** | https://youtu.be/mXEiE8IeTs4 |
+| **Presentation (12 slides, PDF)** | [submission/Patram-Presentation.pdf](submission/Patram-Presentation.pdf) |
+| **Two-page write-up (PDF)** | [submission/Patram-Track-3.pdf](submission/Patram-Track-3.pdf) |
+| **All results** | [WRITEUP.md](WRITEUP.md) |
+| **Offline demo** | [submission/Patram-Demo.html](submission/Patram-Demo.html) (download it and open it in a browser) |
+| **Try your own documents** | [notebooks/Try-Your-Documents.ipynb](notebooks/Try-Your-Documents.ipynb) (Kaggle, free GPU) |
+| **Source code** | https://github.com/deepakm0003/zero-silent-errors |
 
 # 99.86% accuracy on accepted answers
 
@@ -34,8 +47,6 @@ Of those 132, 124 fill in a field the receipt's label leaves absent, often by re
 | See where it fails | [What still slips through](submission/Patram-Track-3.pdf), page 2, and the [full write-up](WRITEUP.md) | |
 
 The system extracts 11 fields from Indian GST invoices or 7 amounts from shop receipts. Other document types are outside what we tested.
-
-[Two-page report](submission/Patram-Track-3.pdf) · [Video](submission/Patram-Walkthrough.mp4) · [All results](WRITEUP.md) · [Offline demo in one HTML file](submission/Patram-Demo.html)
 
 ## Who this is for
 
