@@ -106,9 +106,10 @@ For the full CORD image viewer, run `python -m benchmarks.cord --out data/cord -
 python -m scripts.reproduce --save models/frozen   # rebuild the frozen gates, only kept if every released decision matches
 python app.py --saved                              # no GPU: reads three sample invoices from saved Patram replies
 python app.py --model ./Patram1.5-7B               # GPU: reads any upload with the same 4-bit setup as the results
+python app.py --model ./Patram1.5-7B --cpu         # no GPU: full-size weights, minutes a page, 32 GB of memory or more
 ```
 
-Before `--model`, install `deploy/requirements-gpu.txt` as well. `python -m scripts.build_site` writes a static copy to `site/` for any static host; uploads need `app.py`. `deploy/aws.yaml` sets up one T4 server on AWS with HTTPS and an automatic shutdown.
+Before `--model`, install `deploy/requirements-gpu.txt` as well. `python -m scripts.build_site` writes a static copy to `site/` for any static host; uploads need `app.py`. `deploy/aws.yaml` sets up one T4 server on AWS with HTTPS and an automatic shutdown. Its `m7i` sizes have no GPU and use `--cpu`: the page says that new files are slow. We measured accuracy with the 4-bit GPU setup, not with this one.
 
 The replay includes derived labels, and the demo displays selected original receipt images from [CORD v2, NAVER CLOVA](https://huggingface.co/datasets/naver-clova-ix/cord-v2), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected seven fields and mapped splits for scoring. The invoice images are synthetic. Model weights and credentials are excluded.
 
