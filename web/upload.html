@@ -61,7 +61,7 @@ const plural=(n,w)=>n+" "+w+(n===1?"":"s");
 const show=(f,v,s)=>v==null?"Not on the page":s==="gst"&&["taxable_value","cgst","sgst","igst","total"].includes(f.field)&&isFinite(v)?Number(v).toLocaleString("en-IN",{minimumFractionDigits:2}):String(v);
 // GSTIN: 15 characters, the last one a Luhn mod 36 check on the first 14
 const A36="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ",gstin=v=>{const g=v.replace(/\s/g,"").toUpperCase();if(!/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z][A-Z][0-9A-Z]$/.test(g))return false;let t=0;[...g.slice(0,14)].forEach((c,i)=>{const n=A36.indexOf(c)*(i%2+1);t+=Math.floor(n/36)+n%36});return A36[(36-t%36)%36]===g[14]};
-let files=[],cur=null,at=0,timer=0,drawn="";
+let server={},files=[],cur=null,at=0,timer=0,drawn="";
 
 function fail(m){$("oops").textContent=m;$("oops").hidden=!m}
 async function add(list){fail("");const schema=document.querySelector("[name=kind]:checked").value;
@@ -92,7 +92,7 @@ function draw(force){
 
 function progress(){drawn="";const s=$("side"),h=el("div","head");s.replaceChildren(h);
  if(cur.state==="failed"){h.append(el("h2","","This file wasn’t read"),el("p","",cur.error));const b=el("button","btn","Remove file");b.style.marginTop="18px";b.onclick=()=>{files=files.filter(f=>f!==cur);cur=files[0]||null;at=0;draw(1)};s.append(b);return}
- h.append(el("h2","",cur.state==="reading"?"Patram is reading":cur.state==="queued"?"Waiting to start":"Uploading"),el("p","",cur.ahead?plural(cur.ahead,"file")+" ahead of this one.":"This usually takes about a minute a page."));
+ h.append(el("h2","",cur.state==="reading"?"Patram is reading":cur.state==="queued"?"Waiting to start":"Uploading"),el("p","",cur.ahead?plural(cur.ahead,"file")+" ahead of this one.":cur.slow?`There is no GPU on this server, so each page takes ${server.minutes?"about "+plural(server.minutes,"minute"):"several minutes"}. Keep this tab open.`:"This usually takes about a minute a page."));
  const o=el("ol","steps"),n=cur.done%6;STEPS.forEach((t,i)=>o.append(el("li",cur.state!=="reading"?"":i<n?"ok":i===n?"now":"",t)));s.append(o)}
 
 function result(p){const s=$("side"),h=el("div","head"),todo=p.fields.filter(open),rest=p.fields.filter(f=>!open(f));s.replaceChildren(h);
@@ -110,7 +110,7 @@ function result(p){const s=$("side"),h=el("div","head"),todo=p.fields.filter(ope
   i.placeholder="Or type what the page says";i.setAttribute("aria-label",label(f)+", typed value");b.disabled=true;const w=el("p","warn");w.hidden=true;i.oninput=()=>{b.disabled=!i.value.trim();const bad=id&&i.value.trim().length>14&&!gstin(i.value);w.hidden=!bad;w.textContent="This GSTIN fails its check digit. Compare it with the page once more."};i.onkeydown=e=>{if(e.key==="Enter"&&i.value.trim())set(i.value.trim())};b.onclick=()=>set(i.value.trim());
   y.append(i,b);c.append(t,u,k,y,w);s.append(c)}
  if(rest.length){const r=el("div","rows");r.append(el("h3","","Accepted and checked"));for(const f of rest){const w=el("div","row"),v=value(f),e=el("button","","Edit");e.setAttribute("aria-label","Edit "+label(f));e.onclick=()=>{f.edit=true;f.checked=false;draw(1)};w.append(el("span","",label(f)),el("b",v==null?"none":"",show(f,v,p.schema)),el("span","tag"+(f.checked?" wait":""),f.checked?"Checked":"Accept"),e);r.append(w)}s.append(r)}
- s.append(el("p","",""));s.lastChild.style.cssText="margin-top:22px;font-size:14px;color:var(--mute)";s.lastChild.textContent=`${cur.source}. Read in ${p.seconds} seconds.`}
+ s.append(el("p","",""));s.lastChild.style.cssText="margin-top:22px;font-size:14px;color:var(--mute)";s.lastChild.textContent=`${cur.source}. Read in ${p.seconds<120?p.seconds+" seconds":Math.round(p.seconds/60)+" minutes"}.`}
 
 function save(text,ext,type){const a=el("a"),u=URL.createObjectURL(new Blob([text],{type}));a.href=u;a.download="patram-results."+ext;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000)}
 const outcome=f=>f.checked?"checked":f.edit?"review":f.status;
@@ -129,9 +129,10 @@ addEventListener("drop",e=>{e.preventDefault();document.body.classList.remove("d
 addEventListener("beforeunload",e=>{if(files.some(f=>f.pages.length||["queued","reading"].includes(f.state)))e.preventDefault()});
 document.querySelectorAll(".shots button").forEach(b=>{b.querySelector("i").style.backgroundImage=`url(samples/${b.dataset.s}.png)`;b.onclick=async()=>{document.querySelector("[value=gst]").checked=true;try{const r=await fetch(`samples/${b.dataset.s}.png`);if(!r.ok)throw 0;add([new File([await r.blob()],b.innerText.trim()+".png",{type:"image/png"})])}catch(e){fail("The sample could not be loaded. Try again.")}}});
 async function status(){let r=null;try{const x=await fetch("api/info");r=x.ok?(await x.json()).reader:null}catch(e){}
- const n=$("state"),say=m=>{n.textContent=m;n.hidden=!m};$("drop").disabled=!r||r.state==="failed";$("samples").hidden=$("drop").disabled;
+ server=r||{};const n=$("state"),say=m=>{n.textContent=m;n.hidden=!m};$("drop").disabled=!r||r.state==="failed";$("samples").hidden=$("drop").disabled;
  if(!r||r.state==="failed"){say("Live reading isn’t connected here right now. ");const a=el("a","","Open the saved examples");a.href="dashboard.html";n.append(a)}
  else if(r.state==="loading"){say("Patram is still loading. You can add files now and they will start when it is ready.");setTimeout(status,5000)}
+ else if(r.slow){say(`This server reads new files without a GPU, so each page takes ${r.minutes?"about "+plural(r.minutes,"minute"):"several minutes"}, up to ${r.pages} pages a file. The samples open right away. Our published accuracy was measured on a GPU with a compressed copy of the same model, so a few answers may differ here.`);setTimeout(status,60000)}
  else say("")}
 status();
 </script></body></html>
