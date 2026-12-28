@@ -1,6 +1,6 @@
 # Zero Silent Errors | Track 3
 
-[Two-page write-up](submission/Patram-Track-3.pdf) · [Video walkthrough](submission/Patram-Walkthrough.mp4) · [Offline demo](submission/Patram-Demo.html)
+[Two-page write-up](submission/Patram-Track-3.pdf) · [Video walkthrough](submission/Patram-Walkthrough.mp4)
 
 An invoice clerk can fix a doubtful supplier ID in seconds if the system shows where to look. Patram marked 61 of its 85 wrong synthetic GST answers as high confidence. We compare readings of the same field, check the page and arithmetic, and route exceptions to the clerk.
 

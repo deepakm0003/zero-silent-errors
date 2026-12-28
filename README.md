@@ -11,7 +11,6 @@
 | **Presentation (12 slides, PDF)** | [submission/Patram-Presentation.pdf](submission/Patram-Presentation.pdf) |
 | **Two-page write-up (PDF)** | [submission/Patram-Track-3.pdf](submission/Patram-Track-3.pdf) |
 | **All results** | [WRITEUP.md](WRITEUP.md) |
-| **Offline demo** | [submission/Patram-Demo.html](submission/Patram-Demo.html) (download it and open it in a browser) |
 | **Try your own documents** | [notebooks/Try-Your-Documents.ipynb](notebooks/Try-Your-Documents.ipynb) (Kaggle, free GPU) |
 | **Source code** | https://github.com/deepakm0003/zero-silent-errors |
 
@@ -101,7 +100,7 @@ Run `python -m scripts.audit_run submission/Patram-Replay.zip` for the original 
 
 ### Inspect decisions locally
 
-Extract the replay into `runs/kaggle_v1`. For a full local demo using all GST test images and a model you fit yourself, run the following commands. Add `--live http://localhost:8000` to the last command for uploads with a running Patram server. The portable HTML uses nine saved examples and does not transmit data.
+Extract the replay into `runs/kaggle_v1`. For a full local demo using all GST test images and a model you fit yourself, run the following commands. Add `--live http://localhost:8000` to the last command for uploads with a running Patram server.
 
 ```bash
 python -m zipfile -e submission/Patram-Replay.zip runs/kaggle_v1
@@ -109,7 +108,7 @@ python -m scripts.validate --folds --cord-labels runs/kaggle_v1/cord/labels.json
 python app.py --runs runs/kaggle_v1/runs/gst_synth_0of2.jsonl runs/kaggle_v1/runs/gst_synth_1of2.jsonl --gate runs/kaggle_v1/validated/gst_synth.joblib
 ```
 
-For the full CORD image viewer, run `python -m benchmarks.cord --out data/cord --train-files 1`, then `python app.py --data data/cord --runs runs/kaggle_v1/runs/cord_0of2.jsonl runs/kaggle_v1/runs/cord_1of2.jsonl --gate runs/kaggle_v1/validated/cord.joblib`. With both datasets present, `python -m scripts.showcase` rebuilds the self-contained demo. Only load model files you built yourself.
+For the full CORD image viewer, run `python -m benchmarks.cord --out data/cord --train-files 1`, then `python app.py --data data/cord --runs runs/kaggle_v1/runs/cord_0of2.jsonl runs/kaggle_v1/runs/cord_1of2.jsonl --gate runs/kaggle_v1/validated/cord.joblib`. With both datasets present, `python -m scripts.showcase` rebuilds the dashboard's nine examples. Only load model files you built yourself.
 
 **Website.** Three pages: the landing page, a dashboard of nine saved Patram readings, and an upload page. Upload photos (including iPhone HEIC), scans or PDFs, check only the held fields, and download everything as PDF, CSV or JSON.
 
@@ -122,7 +121,7 @@ python app.py --model ./Patram1.5-7B --cpu         # no GPU: full-size weights, 
 
 Before `--model`, install `deploy/requirements-gpu.txt` as well. `python -m scripts.build_site` writes a static copy to `site/` for any static host; uploads need `app.py`. `deploy/aws.yaml` sets up one T4 server on AWS with HTTPS and an automatic shutdown. Its `m7i` sizes have no GPU and use `--cpu`: the page says that new files are slow. We measured accuracy with the 4-bit GPU setup, not with this one.
 
-The replay includes derived labels, and the demo displays selected original receipt images from [CORD v2, NAVER CLOVA](https://huggingface.co/datasets/naver-clova-ix/cord-v2), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected seven fields and mapped splits for scoring. The invoice images are synthetic. Model weights and credentials are excluded.
+The replay includes derived labels, and the dashboard displays selected original receipt images from [CORD v2, NAVER CLOVA](https://huggingface.co/datasets/naver-clova-ix/cord-v2), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected seven fields and mapped splits for scoring. The invoice images are synthetic. Model weights and credentials are excluded.
 
 ## Collect new replies and compare the original baselines
 
