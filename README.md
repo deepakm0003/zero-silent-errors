@@ -202,13 +202,18 @@ Testing without a GPU: `--backend mock` writes **fake** replies. `evaluate.py` t
 ## Layout
 
 ```
-zse/          schema, GST rules, parsing, prompts, Patram clients, features, gate, metrics
-data_gen/     synthetic invoice generator and stress transforms
-scripts/      run_patram.py (cache model replies), read_invoice.py (one image), smoke_test.py
-app.py, web/  landing page and dashboard
-notebooks/    Kaggle GPU run
-evaluate.py   one command that prints every table and saves the risk-coverage plot
-tests/        unit tests
+zse/          prompts, Patram clients, parsing, GST rules, evidence, scorers, pipeline
+app.py        website server; live.py reads uploads, report.py builds the PDF
+web/          landing page, dashboard and upload page
+scripts/      collect replies, fit, score, reproduce, build the figures and report
+benchmarks/   CORD v2 and SROIE loaders
+data_gen/     synthetic invoice generator and page damage
+data/         the synthetic GST invoices and their labels
+notebooks/    Kaggle notebooks, including one for your own documents
+deploy/       AWS template
+docs/         technical report and reference pages
+submission/   PDFs, video, saved replies and released results
+tests/        unit tests, including checks that published numbers match the results
 ```
 
 
