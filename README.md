@@ -6,11 +6,13 @@
 
 | | |
 |---|---|
-| **Live demo** | **https://dgfentrfl82s5.cloudfront.net** (hosted on AWS; sample invoices open right away) |
+| **Live demo** | **https://dgfentrfl82s5.cloudfront.net** (hosted on AWS; sample invoices open right away) · [API docs](docs/api.md) |
 | **Demo video** | https://youtu.be/mXEiE8IeTs4 |
 | **Presentation (12 slides, PDF)** | [submission/Patram-Presentation.pdf](submission/Patram-Presentation.pdf) |
 | **Two-page write-up (PDF)** | [submission/Patram-Track-3.pdf](submission/Patram-Track-3.pdf) |
+| **Technical report (6 pages, PDF)** | [submission/Patram-Technical-Report.pdf](submission/Patram-Technical-Report.pdf) · [read it on GitHub](docs/technical-report.md) |
 | **All results** | [WRITEUP.md](WRITEUP.md) |
+| **Documentation** | [docs/](docs/README.md): architecture, prompts, rules, data, deployment and more |
 | **Try your own documents** | [notebooks/Try-Your-Documents.ipynb](notebooks/Try-Your-Documents.ipynb) (Kaggle, free GPU) |
 | **Source code** | https://github.com/deepakm0003/zero-silent-errors |
 
