@@ -31,6 +31,8 @@ Accepted answers cover **57.7%** of all fields. The other 42.3% go to a person o
 
 ### At the same coverage, wrong approvals drop from 132 to 1
 
+<a href="docs/images/132-against-1.webp"><img src="docs/images/132-against-1.webp" width="640" alt="Accepted answers as dots: 132 wrong among 743 when trusting Patram's high confidence, 1 wrong among 739 with the precision policy"></a>
+
 Of those 132, 124 fill in a field the receipt's label leaves absent, often by repeating the total as a subtotal. The receipts are public CORD v2 receipts from Indonesia, so this is not a measurement on real Indian invoices. One test cannot promise the same rate everywhere. [Full results and failures](WRITEUP.md#fresh-project-unseen-cord-validation-26-december-2026)
 
 **Check it yourself** on a CPU, with no GPU or API key: `python -m pip install -r requirements-replay.txt`, then `python -m scripts.reproduce_fresh`. It refits both policies and prints this table from Patram's saved replies.
